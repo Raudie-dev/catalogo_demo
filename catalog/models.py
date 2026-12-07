@@ -1,6 +1,8 @@
 from django.db import models
+from django.utils import timezone
 from django.utils.text import slugify
 from django.contrib.auth.models import User
+from decimal import Decimal
 
 
 class Category(models.Model):
@@ -31,7 +33,7 @@ class Category(models.Model):
 
     def get_icon(self):
         """Devuelve la clase CSS completa de FontAwesome para renderizar en la tienda."""
-        if self.icon and self.icon.strip():
+        if self.icon and self.icon.strip() and self.icon.strip() != "fa-tag":
             val = self.icon.strip()
             if val.startswith("fa-solid ") or val.startswith("fa-regular ") or val.startswith("fa-brands "):
                 return val
@@ -41,25 +43,23 @@ class Category(models.Model):
         
         # Deducción estética automática según el nombre
         name_lower = self.name.lower()
-        if 'conjunto' in name_lower or 'set' in name_lower:
+        if any(k in name_lower for k in ('telefon', 'celul', 'iphone', 'smart', 'movil')):
+            return 'fa-solid fa-mobile-screen-button'
+        elif any(k in name_lower for k in ('audifon', 'audio', 'auricular', 'parlante', 'corneta')):
+            return 'fa-solid fa-headphones'
+        elif any(k in name_lower for k in ('laptop', 'comput', 'pc', 'notebook', 'macbook')):
+            return 'fa-solid fa-laptop'
+        elif any(k in name_lower for k in ('tablet', 'ipad')):
+            return 'fa-solid fa-tablet-screen-button'
+        elif any(k in name_lower for k in ('reloj', 'watch', 'smartwatch')):
+            return 'fa-solid fa-clock'
+        elif any(k in name_lower for k in ('gaming', 'consola', 'play', 'xbox', 'nintendo')):
+            return 'fa-solid fa-gamepad'
+        elif any(k in name_lower for k in ('accesorio', 'cargador', 'cable', 'funda', 'adapter')):
+            return 'fa-solid fa-plug'
+        elif 'conjunto' in name_lower or 'set' in name_lower:
             return 'fa-solid fa-layer-group'
-        elif 'blusa' in name_lower or 'top' in name_lower or 'camisa' in name_lower:
-            return 'fa-solid fa-shirt'
-        elif 'vestido' in name_lower:
-            return 'fa-solid fa-person-dress'
-        elif 'pantal' in name_lower or 'jean' in name_lower:
-            return 'fa-solid fa-lines-leaning'
-        elif 'body' in name_lower or 'corset' in name_lower:
-            return 'fa-solid fa-vest'
-        elif 'falda' in name_lower:
-            return 'fa-solid fa-scissors'
-        elif 'accesorio' in name_lower or 'joya' in name_lower:
-            return 'fa-solid fa-gem'
-        elif 'bolso' in name_lower or 'cartera' in name_lower:
-            return 'fa-solid fa-bag-shopping'
-        elif 'zapato' in name_lower or 'calzado' in name_lower:
-            return 'fa-solid fa-shoe-prints'
-        return 'fa-solid fa-tag'
+        return 'fa-solid fa-microchip'
 
     def __str__(self):
         return self.name
@@ -96,6 +96,8 @@ class Product(models.Model):
     slug = models.SlugField(max_length=220, unique=True, blank=True)
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="products", verbose_name="Categoría")
     sku = models.CharField(max_length=50, blank=True, verbose_name="Referencia / SKU")
+    tvirtual_code = models.CharField(max_length=80, blank=True, default="", verbose_name="Código T-Virtual")
+    currency = models.CharField(max_length=10, blank=True, default="USD", verbose_name="Moneda (T-Virtual)")
     description = models.TextField(blank=True, verbose_name="Descripción de la Prenda")
     image_url = models.URLField(max_length=500, verbose_name="URL de la Fotografía")
     
@@ -103,6 +105,11 @@ class Product(models.Model):
     price_retail = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Precio Detal (Unidad)")
     price_wholesale = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Precio al Mayor")
     wholesale_min_qty = models.PositiveIntegerField(default=6, verbose_name="Unidades Mínimas al Mayor")
+
+    # Oferta / Descuento directo desde API T-Virtual (monto_oferta + rango de fechas)
+    offer_percent = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('0.00'), verbose_name="Descuento Oferta API (%)")
+    offer_start_date = models.DateField(null=True, blank=True, verbose_name="Inicio Oferta API")
+    offer_end_date = models.DateField(null=True, blank=True, verbose_name="Fin Oferta API")
     
     # Stock y Estado
     stock = models.PositiveIntegerField(default=50, verbose_name="Stock Disponible")
@@ -135,11 +142,25 @@ class Product(models.Model):
 
     @property
     def discount_percent(self):
-        """Calcula el porcentaje de ahorro al comprar al mayor"""
-        if self.price_retail > 0 and self.price_wholesale < self.price_retail:
-            diff = self.price_retail - self.price_wholesale
-            return round((diff / self.price_retail) * 100)
-        return 0
+        """Retorna el porcentaje de descuento vigente proveniente de la API (monto_oferta)."""
+        if not self.offer_percent or self.offer_percent <= 0 or self.offer_percent >= 100:
+            return 0
+        today = timezone.localdate()
+        if self.offer_start_date and today < self.offer_start_date:
+            return 0
+        if self.offer_end_date and today > self.offer_end_date:
+            return 0
+        return max(1, min(99, int(round(self.offer_percent))))
+
+    @property
+    def effective_retail_price(self):
+        """Precio unitario al detal aplicando la oferta vigente de la API si existe."""
+        if self.discount_percent > 0 and self.price_retail > 0:
+            pct = Decimal(str(self.offer_percent))
+            discounted = (self.price_retail * (Decimal('100') - pct) / Decimal('100')).quantize(Decimal('0.01'))
+            if discounted > 0:
+                return discounted
+        return self.price_retail
 
     def get_images_list(self):
         """Retorna hasta un máximo de 4 fotografías de la prenda (WebP prioritarias)"""
@@ -175,16 +196,18 @@ class ProductImage(models.Model):
 
 
 class StoreSetting(models.Model):
-    store_name = models.CharField(max_length=150, default="SHIBUI", verbose_name="Nombre de la Tienda")
+    store_name = models.CharField(max_length=150, default="LUMINA STUDIO", verbose_name="Nombre de la Tienda")
     store_subtitle = models.CharField(max_length=250, default="Catálogo Oficial · Ventas al Detal y al Mayor", verbose_name="Subtítulo")
     store_location = models.CharField(max_length=120, default="Caracas · Envíos Nacionales", verbose_name="Ubicación de la Tienda")
-    store_address = models.CharField(max_length=255, default="Calle Principal, Local Comercial #12, Caracas", blank=True, verbose_name="Dirección Física del Negocio")
-    owner_name = models.CharField(max_length=100, default="SHIBUI Team", verbose_name="Nombre del Dueño")
-    owner_phone = models.CharField(max_length=30, default="+584128945112", verbose_name="WhatsApp del Dueño (con código de país)")
+    store_address = models.CharField(max_length=255, default="Av. Principal, Local Comercial #101, Caracas", blank=True, verbose_name="Dirección Física del Negocio")
+    owner_name = models.CharField(max_length=100, default="Equipo LUMINA", verbose_name="Nombre del Dueño")
+    owner_phone = models.CharField(max_length=30, default="+584120000000", verbose_name="WhatsApp del Dueño (con código de país)")
     currency_symbol = models.CharField(max_length=5, default="$", verbose_name="Símbolo de Moneda")
     currency_code = models.CharField(max_length=5, default="USD", verbose_name="Código de Moneda")
     bcv_rate = models.DecimalField(max_digits=10, decimal_places=2, default=45.80, verbose_name="Tasa Bs. / USD (Referencial)")
-    announcement = models.CharField(max_length=300, default="🐾 Precios de MAYOREO automáticos desde 6 piezas surtidas o por mínimo del modelo · Envíos MRW y Zoom", verbose_name="Anuncio Superior")
+    eur_rate = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, verbose_name="Tasa Bs. / EUR (Referencial)")
+    use_custom_rate = models.BooleanField(default=False, verbose_name="Usar tasa personalizada (no sobrescribir con API)")
+    announcement = models.CharField(max_length=300, default="✨ Precios de MAYOREO automáticos desde 6 piezas surtidas o por mínimo del modelo · Envíos MRW y Zoom", verbose_name="Anuncio Superior")
     
     # Mayoreo combinado
     combine_wholesale_enabled = models.BooleanField(default=True, verbose_name="Permitir combinar modelos surtidos para mayoreo")
@@ -214,6 +237,33 @@ class StoreSetting(models.Model):
         settings_obj, _ = cls.objects.get_or_create(id=1)
         return settings_obj
 
+    def sync_promo_from_product(self, product=None):
+        """Mantiene sincronizado el precio promocional del banner si está vinculado a un producto."""
+        target = product or self.promo_product
+        if not target or self.promo_product_id != target.id:
+            return False
+
+        updated_fields = []
+        sym = self.currency_symbol or '$'
+        current_price = (self.promo_price or '').strip()
+        if not current_price or current_price.startswith(('$', sym)):
+            new_price = f"{sym}{target.effective_retail_price:.2f}"
+            if self.promo_price != new_price:
+                self.promo_price = new_price
+                updated_fields.append('promo_price')
+
+        current_wh = (self.promo_wholesale_note or '').strip()
+        if current_wh.startswith('Al Mayor:'):
+            new_wh = f"Al Mayor: {sym}{target.price_wholesale:.2f} (desde {target.wholesale_min_qty} uds)"
+            if self.promo_wholesale_note != new_wh:
+                self.promo_wholesale_note = new_wh
+                updated_fields.append('promo_wholesale_note')
+
+        if updated_fields:
+            self.save(update_fields=updated_fields)
+            return True
+        return False
+
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -231,6 +281,8 @@ class Order(models.Model):
 
     order_number = models.CharField(max_length=30, unique=True, verbose_name="Número de Orden")
     customer_name = models.CharField(max_length=120, verbose_name="Nombre del Cliente")
+    customer_dni = models.CharField(max_length=40, blank=True, default="", verbose_name="Cédula / RIF")
+    customer_email = models.EmailField(max_length=150, blank=True, default="", verbose_name="Correo Electrónico")
     customer_phone = models.CharField(max_length=40, verbose_name="Teléfono / WhatsApp")
     customer_city = models.CharField(max_length=100, blank=True, verbose_name="Ciudad / Región")
     customer_address = models.TextField(blank=True, verbose_name="Dirección de Entrega")
@@ -244,6 +296,12 @@ class Order(models.Model):
     subtotal_retail = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="Subtotal Detal")
     wholesale_savings = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="Ahorro por Mayoreo")
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="Total a Pagar")
+
+    # Trazabilidad T-Virtual
+    tvirtual_synced = models.BooleanField(default=False, verbose_name="Sincronizado con T-Virtual")
+    tvirtual_quote_number = models.CharField(max_length=50, blank=True, default="", verbose_name="Nro. Cotización T-Virtual")
+    tvirtual_invoice_number = models.CharField(max_length=50, blank=True, default="", verbose_name="Nro. Factura T-Virtual")
+    tvirtual_sync_message = models.TextField(blank=True, default="", verbose_name="Mensaje Sincronización T-Virtual")
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Creación")
 
@@ -280,9 +338,12 @@ class OrderItem(models.Model):
 
 class CustomerProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="customer_profile", verbose_name="Cuenta de Usuario")
+    dni = models.CharField(max_length=30, blank=True, default="", verbose_name="Cédula / RIF")
     phone = models.CharField(max_length=40, blank=True, default="", verbose_name="Teléfono / WhatsApp")
     city = models.CharField(max_length=100, blank=True, default="", verbose_name="Ciudad / Estado")
-    preferred_size = models.CharField(max_length=20, blank=True, default="S", verbose_name="Talla Habitual")
+    address = models.TextField(blank=True, default="", verbose_name="Dirección de Entrega")
+    preferred_size = models.CharField(max_length=20, blank=True, default="Única", verbose_name="Talla Habitual")
+    tvirtual_synced = models.BooleanField(default=False, verbose_name="Registrado en T-Virtual")
 
     class Meta:
         verbose_name = "Perfil de Cliente"
@@ -309,5 +370,47 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.author_name} ({self.rating}★) - {self.product.name}"
+
+
+class TVirtualConfig(models.Model):
+    """Configuración de integración con el sistema ERP/POS T-Virtual."""
+    is_enabled = models.BooleanField(default=False, verbose_name="Integración T-Virtual Activa")
+    base_url = models.URLField(max_length=255, default="https://qa.tvirtual.net/api", verbose_name="URL Base API T-Virtual")
+    bearer_token = models.TextField(blank=True, default="", verbose_name="Bearer Token")
+
+    default_almacen = models.CharField(max_length=50, default="UNO", verbose_name="Almacén por Defecto")
+    default_vendedor = models.CharField(max_length=50, default="ecommerce", verbose_name="Código de Vendedor")
+    default_moneda = models.CharField(max_length=10, default="USD", verbose_name="Moneda por Defecto")
+    default_tax_rate = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("0.00"),
+        verbose_name="Tarifa IVA Decimal (ej: 0.16 o 0.00)"
+    )
+    default_bank_account = models.CharField(
+        max_length=50, blank=True, default="",
+        verbose_name="Cuenta Bancaria / Contable Asociada"
+    )
+    invoice_series = models.CharField(max_length=10, blank=True, default="", verbose_name="Serie de Facturación")
+
+    auto_sync_orders = models.BooleanField(default=True, verbose_name="Enviar pedidos automáticamente como cotización")
+    auto_sync_customers = models.BooleanField(default=True, verbose_name="Registrar/buscar clientes automáticamente por Cédula/RIF")
+    auto_sync_inventory = models.BooleanField(default=True, verbose_name="Sincronizar inventario y tasa automáticamente")
+    sync_interval_minutes = models.PositiveIntegerField(default=5, verbose_name="Intervalo de auto-sincronización (min)")
+
+    last_sync_at = models.DateTimeField(null=True, blank=True, verbose_name="Última Sincronización")
+    last_sync_status = models.CharField(max_length=255, blank=True, default="", verbose_name="Estado Última Sincronización")
+
+    class Meta:
+        verbose_name = "Configuración T-Virtual"
+        verbose_name_plural = "Configuración T-Virtual"
+
+    def __str__(self):
+        estado = "Activa" if self.is_enabled else "Inactiva"
+        return f"T-Virtual ({estado}) - {self.base_url}"
+
+    @classmethod
+    def get_config(cls):
+        obj, _ = cls.objects.get_or_create(id=1)
+        return obj
+
 
 

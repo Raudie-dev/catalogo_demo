@@ -7,11 +7,39 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def _load_dotenv(env_path: Path):
+    """Carga variables de entorno desde .env si existe, sin sobrescribir las ya definidas."""
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+_load_dotenv(BASE_DIR / '.env')
+
+TVIRTUAL_API_BASE_URL = os.environ.get('TVIRTUAL_API_BASE_URL', 'https://qa.tvirtual.net/api')
+TVIRTUAL_BEARER_TOKEN = os.environ.get('TVIRTUAL_BEARER_TOKEN', '')
+
 SECRET_KEY = 'django-insecure-)on1(@nbnn2rqlh733@c+iu+z*4u#nt8ci#(8ie(e*qy+z50cd'
 
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://demos.raudie.net',
+    'https://*.raudie.net',
+]
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
