@@ -4,18 +4,21 @@
 {% block title %}Crear Cuenta | {{ store_settings.store_name }}{% endblock %}
 
 {% block content %}
-<div class="min-h-[75vh] flex items-center justify-center px-4 py-10">
-    <div class="bg-white rounded-[30px] border border-zinc-200/80 shadow-xl max-w-md w-full p-7 sm:p-8">
+<div class="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <div class="bg-white rounded-[28px] border border-[#E5E3DC] shadow-[0_20px_50px_-30px_rgba(24,24,27,0.18)] max-w-md w-full p-7 sm:p-9">
         
         <div class="text-center mb-6">
-            <img src="{% static 'img/shibui_logo.png' %}" alt="{{ store_settings.store_name }}"
-                 class="w-16 h-16 object-contain mx-auto mb-3 rounded-2xl border border-zinc-100 p-1 shadow-2xs">
-            <h1 class="text-xl font-extrabold text-[#141414]">Crear Cuenta</h1>
-            <p class="text-xs text-zinc-500 mt-1">Completa tus datos para poder comentar las prendas del catálogo</p>
+            <img src="{{ store_logo_url }}"
+                 onerror="this.onerror=null;this.src='{% static 'img/lumina_logo.png' %}';"
+                 alt="{{ store_settings.store_name }}"
+                 class="w-14 h-14 object-contain mx-auto mb-3 rounded-2xl border border-[#E5E3DC] p-1 bg-[#FAF9F6]">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9A5B25] block mb-1">Registro</span>
+            <h1 class="font-editorial text-3xl font-semibold text-[#18181B]">Crear Cuenta de Cliente</h1>
+            <p class="text-xs text-[#6B6B6B] mt-1">Regístrate para agilizar tus compras, facturación y seguimiento de pedidos</p>
         </div>
 
         {% if error %}
-        <div class="mb-4 p-3 rounded-2xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 text-center">
+        <div class="mb-4 p-3 rounded-2xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 text-center">
             {{ error }}
         </div>
         {% endif %}
@@ -23,33 +26,58 @@
         <form method="POST" action="{% url 'catalog:customer_register' %}" class="space-y-4">
             {% csrf_token %}
             <div>
-                <label class="block text-xs font-bold text-zinc-700 mb-1">Nombre y Apellido *</label>
-                <input type="text" name="name" required placeholder="Ej: Camila Rodríguez"
-                       class="w-full px-4 py-3 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                <label class="block text-xs font-semibold text-[#18181B] mb-1">Nombre y Apellido / Razón Social *</label>
+                <input type="text" name="name" required placeholder="Ej: Carlos Rodríguez"
+                       class="w-full px-4 py-3 text-sm bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl focus:outline-none focus:bg-white focus:border-[#18181B]">
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-zinc-700 mb-1">Correo Electrónico *</label>
-                <input type="email" name="email" required placeholder="Ej: camila@correo.com"
-                       class="w-full px-4 py-3 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                <label class="block text-xs font-semibold text-[#18181B] mb-1">Cédula / RIF *</label>
+                <input type="text" name="dni" required placeholder="Ej: V-26845120 o J-123456789"
+                       class="w-full px-4 py-3 text-sm bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl focus:outline-none focus:bg-white focus:border-[#18181B]">
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-zinc-700 mb-1">Número de Teléfono / WhatsApp *</label>
-                <input type="text" name="phone" required placeholder="Ej: 0412-5551020"
-                       class="w-full px-4 py-3 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                <label class="block text-xs font-semibold text-[#18181B] mb-1">Correo Electrónico *</label>
+                <input type="email" name="email" required placeholder="Ej: carlos@correo.com"
+                       class="w-full px-4 py-3 text-sm bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl focus:outline-none focus:bg-white focus:border-[#18181B]">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-[#18181B] mb-1">Teléfono / WhatsApp *</label>
+                    <input type="text" name="phone" required placeholder="Ej: 0412-5551020"
+                           class="w-full px-4 py-3 text-sm bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl focus:outline-none focus:bg-white focus:border-[#18181B]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#18181B] mb-1">Ciudad / Estado</label>
+                    <input type="text" name="city" placeholder="Ej: Caracas"
+                           class="w-full px-4 py-3 text-sm bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl focus:outline-none focus:bg-white focus:border-[#18181B]">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-[#18181B] mb-1">Dirección de Entrega</label>
+                <input type="text" name="address" placeholder="Ej: Av. Principal, Edif. Centro, Oficina 4"
+                       class="w-full px-4 py-3 text-sm bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl focus:outline-none focus:bg-white focus:border-[#18181B]">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-[#18181B] mb-1">Contraseña de Acceso *</label>
+                <input type="password" name="password" required placeholder="Crea una contraseña para tu cuenta"
+                       class="w-full px-4 py-3 text-sm bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl focus:outline-none focus:bg-white focus:border-[#18181B]">
             </div>
 
             <button type="submit"
-                    class="w-full py-3.5 rounded-full bg-[#2B2B2B] hover:bg-black text-white font-bold text-sm transition shadow-md">
+                    class="w-full py-3.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-[#FAF9F6] font-semibold text-sm transition">
                 Registrarme
             </button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-zinc-100 text-center">
-            <p class="text-xs text-zinc-500">
+        <div class="mt-6 pt-5 border-t border-[#E5E3DC] text-center">
+            <p class="text-xs text-[#6B6B6B]">
                 ¿Ya tienes una cuenta registrada?
-                <a href="{% url 'catalog:customer_login' %}" class="font-extrabold text-[#141414] underline ml-1">
+                <a href="{% url 'catalog:customer_login' %}" class="font-semibold text-[#18181B] underline ml-1 hover:text-[#9A5B25]">
                     Iniciar Sesión
                 </a>
             </p>

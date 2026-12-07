@@ -1,762 +1,971 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ store_settings.store_name }} | Catálogo{% endblock %}
+{% block title %}{{ store_settings.store_name }} | Tienda Editorial{% endblock %}
 
 {% block content %}
-<!-- Contenedor Principal Estilo Catálogo Editorial -->
-<div class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-12 overflow-x-hidden">
 
-    <!-- Buscador Móvil -->
-    <div class="sm:hidden mb-3.5">
-        <form action="{% url 'catalog:index' %}" method="GET" class="relative flex items-center">
-            <i class="fa-solid fa-magnifying-glass text-zinc-400 text-sm absolute left-4"></i>
-            <input type="text" name="q" value="{{ search_query|default:'' }}"
-                   placeholder="Buscar prendas en {{ store_settings.store_name }}..."
-                   class="w-full h-11 pl-10 pr-10 rounded-full bg-white border border-zinc-200 text-sm text-[#141414] placeholder-zinc-400 focus:outline-none shadow-2xs">
-            <button type="submit" class="absolute right-4 text-zinc-500">
-                <i class="fa-solid fa-sliders text-xs"></i>
-            </button>
-        </form>
+<!-- Buscador Móvil Editorial -->
+<div class="sm:hidden px-4 pt-3 pb-2.5 bg-[#FAF9F6] border-b border-[#E5E3DC]">
+    <form action="{% url 'catalog:index' %}" method="GET" class="relative flex items-center">
+        <i class="fa-solid fa-magnifying-glass text-[#6B6B6B] text-xs absolute left-4"></i>
+        <input type="text" name="q" value="{{ search_query|default:'' }}"
+               placeholder="Buscar en {{ store_settings.store_name }}..."
+               class="w-full h-10 pl-10 pr-10 rounded-full bg-white border border-[#E5E3DC] text-sm text-[#18181B] placeholder-[#8A8A8A] focus:outline-none focus:border-[#18181B]">
+        <button type="submit" class="absolute right-4 text-[#18181B]" aria-label="Buscar">
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+    </form>
+</div>
+
+<!-- =================================================================== -->
+<!-- 1. HERO FULL-WIDTH EDITORIAL CON CARRUSEL                           -->
+<!-- =================================================================== -->
+{% if not search_query and current_category == 'todas' and store_settings.promo_banner_active %}
+{% with featured=products.0 %}
+<section class="w-full bg-[#FAF9F6] pt-5 pb-6 sm:pt-7 sm:pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div onclick="handlePromoBannerClick()"
+             class="hero-marketplace-card rounded-[28px] p-7 sm:p-12 lg:p-14 relative overflow-hidden cursor-pointer group shadow-[0_24px_60px_-32px_rgba(24,24,27,0.18)]">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
+                <!-- Copy Editorial -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="flex items-center gap-3">
+                        <span id="homePromoBadgeText" class="inline-flex items-center px-3 py-1 rounded-full bg-white/90 border border-[#E5E3DC] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9A5B25]">
+                            {{ store_settings.promo_badge|default:"COLECCIÓN DESTACADA" }}
+                        </span>
+                        <span class="text-[11px] font-medium text-[#6B6B6B] tabular-nums hidden sm:inline">
+                            {{ total_products_count }} piezas en catálogo
+                        </span>
+                    </div>
+
+                    <h1 id="homePromoTitleText" class="font-editorial text-4xl sm:text-5xl lg:text-[56px] font-semibold text-[#18181B] leading-[1.03] tracking-[-0.02em] text-balance">
+                        {% if store_settings.promo_title %}{{ store_settings.promo_title }}{% elif featured %}{{ featured.name }}{% else %}Tecnología con Diseño Editorial{% endif %}
+                    </h1>
+
+                    <p id="homePromoWholesaleText" class="text-sm sm:text-base text-[#52525B] max-w-xl leading-relaxed font-normal">
+                        {% if store_settings.promo_wholesale_note %}
+                            {{ store_settings.promo_wholesale_note }}
+                        {% elif featured %}
+                            Desde <strong class="text-[#18181B] font-semibold tabular-nums">{{ store_settings.currency_symbol }}{{ featured.effective_retail_price|floatformat:2 }}</strong> · Tarifa al mayor <span class="text-[#9A5B25] font-semibold tabular-nums">{{ store_settings.currency_symbol }}{{ featured.price_wholesale|floatformat:2 }}</span> ({{ featured.wholesale_min_qty }}+ uds)
+                        {% endif %}
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-4">
+                        <button type="button" id="homePromoBtnText"
+                                class="px-7 py-3 rounded-full bg-[#18181B] hover:bg-[#27272A] active:scale-[0.98] text-[#FAF9F6] font-medium text-xs sm:text-sm tracking-wide transition inline-flex items-center gap-2.5">
+                            <span>{{ store_settings.promo_button_text|default:"Explorar Pieza" }}</span>
+                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                        </button>
+
+                        <a href="#catalogGrid" onclick="event.stopPropagation()"
+                           class="px-5 py-3 rounded-full bg-white/80 hover:bg-white border border-[#E5E3DC] text-[#18181B] text-xs sm:text-sm font-medium transition">
+                            Ver catálogo completo
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Escenario Limpio para el Producto -->
+                <div class="lg:col-span-5">
+                    <div class="relative w-full aspect-[4/3] bg-white rounded-[24px] border border-[#E5E3DC] p-6 sm:p-8 flex items-center justify-center overflow-clip shadow-sm">
+                        <img id="homePromoImg"
+                             src="{% if store_settings.promo_product %}{{ store_settings.promo_product.main_image }}{% elif store_settings.promo_image_url %}{{ store_settings.promo_image_url }}{% elif featured %}{{ featured.image_url }}{% endif %}"
+                             alt="{{ store_settings.promo_title|default:'Producto destacado' }}"
+                             class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition duration-500">
+
+                        <!-- Etiqueta de Precio Minimalista -->
+                        <div class="absolute bottom-4 left-4 bg-[#18181B] text-[#FAF9F6] px-3.5 py-1.5 rounded-full flex items-baseline gap-1.5 shadow-md">
+                            <span id="homePromoPriceNoteText" class="text-[10px] font-medium text-[#D4D1C7]">
+                                Desde
+                            </span>
+                            <span id="homePromoPriceText" class="text-xs sm:text-sm font-semibold text-white tabular-nums">
+                                {% if store_settings.promo_price %}{{ store_settings.promo_price }}{% elif featured %}{{ store_settings.currency_symbol }}{{ featured.effective_retail_price|floatformat:2 }}{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles e Indicadores del Carrusel Hero -->
+            {% if products|length > 1 %}
+            <div class="flex items-center justify-between gap-4 mt-8 pt-5 border-t border-[#18181B]/10 relative z-10" onclick="event.stopPropagation()">
+                <div class="flex items-center gap-2">
+                    {% for p in products|slice:":4" %}
+                    <button type="button"
+                            onclick="switchHeroSlide({{ p.id }}, {{ forloop.counter0 }})"
+                            aria-label="Ver {{ p.name }}"
+                            data-hero-dot="{{ forloop.counter0 }}"
+                            class="h-1.5 rounded-full transition-all {% if forloop.first %}w-8 bg-[#18181B]{% else %}w-2 bg-[#18181B]/25 hover:bg-[#18181B]/50{% endif %}"></button>
+                    {% endfor %}
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="stepHeroSlide(-1)" aria-label="Anterior destacado"
+                            class="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[#E5E3DC] text-[#18181B] flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button type="button" onclick="stepHeroSlide(1)" aria-label="Siguiente destacado"
+                            class="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[#E5E3DC] text-[#18181B] flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
     </div>
+</section>
+{% endwith %}
+{% endif %}
+
+<!-- Contenedor Principal Editorial -->
+<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-14">
 
     <!-- =================================================================== -->
-    <!-- 1. BARRA DE CATEGORÍAS EN CÍRCULOS                                  -->
+    <!-- 2. SECCIONES POR CATEGORÍA EN CARRUSEL HORIZONTAL                   -->
     <!-- =================================================================== -->
-    <div class="bg-white rounded-[22px] sm:rounded-[28px] p-3 sm:p-5 shadow-xs border border-zinc-200/60 mb-4 sm:mb-5 w-full overflow-hidden">
-        <div class="flex items-center gap-2 sm:gap-5 overflow-x-auto no-scrollbar py-1 w-full">
-            
-            <!-- Todo -->
-            <a href="{% url 'catalog:index' %}"
-               class="cat-circle-item {% if current_category == 'todas' and not only_immediate and not only_wholesale %}active{% endif %}">
-                <div class="cat-circle-icon">
-                    <i class="fa-solid fa-border-all"></i>
-                </div>
-                <span class="text-xs font-bold tracking-tight text-[#141414]">Todo</span>
-            </a>
+    {% if not search_query and current_category == 'todas' and products %}
+    <section id="categoryCarouselSection" class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A5B25] block mb-1">
+                    Curaduría por Categoría
+                </span>
+                <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-[#18181B] tracking-tight">
+                    Selección destacada
+                </h2>
+            </div>
 
-            <!-- Entrega Inmediata -->
-            <a href="?disponible={% if only_immediate %}0{% else %}1{% endif %}{% if current_category != 'todas' %}&categoria={{ current_category }}{% endif %}"
-               class="cat-circle-item {% if only_immediate %}active{% endif %}">
-                <div class="cat-circle-icon">
-                    <i class="fa-solid fa-bolt"></i>
-                </div>
-                <span class="text-xs font-semibold text-zinc-700 whitespace-nowrap">Disponible</span>
-            </a>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="scrollCategoryCarousel(-1)" aria-label="Desplazar carrusel a la izquierda"
+                        class="w-9 h-9 rounded-full bg-white border border-[#E5E3DC] hover:border-[#18181B] text-[#18181B] flex items-center justify-center transition">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </button>
+                <button type="button" onclick="scrollCategoryCarousel(1)" aria-label="Desplazar carrusel a la derecha"
+                        class="w-9 h-9 rounded-full bg-white border border-[#E5E3DC] hover:border-[#18181B] text-[#18181B] flex items-center justify-center transition">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </div>
 
-            <!-- Categorías dinámicas con imagen o foto configurada -->
+        <!-- Tabs de Categoría para el Carrusel Horizontal -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="carouselCategoryTabs">
+            <button type="button" onclick="filterHomeCarousel('todas', this)"
+                    class="carousel-cat-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-[#FAF9F6] border border-[#18181B] whitespace-nowrap transition">
+                Destacados
+            </button>
             {% for cat in categories %}
-            <a href="?categoria={{ cat.slug }}"
-               class="cat-circle-item {% if current_category == cat.slug %}active{% endif %}"
-               title="Ver prendas de {{ cat.name }}">
-                <div class="cat-circle-icon overflow-hidden">
-                    {% if cat.get_image_url %}
-                        <img src="{{ cat.get_image_url }}" alt="{{ cat.name }}" class="w-full h-full object-cover rounded-full p-0.5">
-                    {% else %}
-                        <span class="text-xs font-extrabold text-stone-500 uppercase">{{ cat.name|slice:":2" }}</span>
-                    {% endif %}
+            <button type="button" onclick="filterHomeCarousel('{{ cat.name|escapejs }}', this)"
+                    class="carousel-cat-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white text-[#6B6B6B] hover:text-[#18181B] border border-[#E5E3DC] whitespace-nowrap transition">
+                {{ cat.name|title }} ({{ cat.prod_count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <!-- Carrusel Horizontal de Tarjetas Detalladas -->
+        <div id="homeCategoryCarouselTrack"
+             class="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth pb-2 snap-x snap-mandatory">
+            {% for product in products|slice:":10" %}
+            <article onclick="openProductDetailModal({{ product.id }})"
+                     data-carousel-cat="{{ product.category.name|default:'Tecnología'|escapejs }}"
+                     class="nt-product-card w-[240px] sm:w-[270px] shrink-0 snap-start p-4 sm:p-5 flex flex-col justify-between cursor-pointer group relative">
+                <div>
+                    <!-- Badges superiores -->
+                    <div class="flex items-center justify-between gap-1.5 mb-3">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            {% if product.discount_percent > 0 %}
+                            <span class="px-2 py-0.5 rounded-full bg-[#9A5B25] text-white text-[10px] font-semibold tabular-nums">
+                                -{{ product.discount_percent }}%
+                            </span>
+                            {% endif %}
+                            {% if product.price_wholesale < product.price_retail %}
+                            <span class="px-2 py-0.5 rounded-full bg-[#F3F1EC] text-[#18181B] text-[10px] font-semibold">
+                                Mayor
+                            </span>
+                            {% endif %}
+                        </div>
+                        <button type="button"
+                                onclick="event.stopPropagation(); openProductDetailModal({{ product.id }})"
+                                aria-label="Vista rápida de {{ product.name }}"
+                                title="Vista rápida"
+                                class="w-7 h-7 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] text-[#18181B] opacity-80 group-hover:opacity-100 hover:bg-[#18181B] hover:text-white flex items-center justify-center transition">
+                            <i class="fa-regular fa-eye text-[11px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- Imagen -->
+                    <div class="relative aspect-[4/3] rounded-xl bg-[#FAF9F6] flex items-center justify-center p-3 overflow-clip mb-3.5">
+                        <img src="{{ product.main_image }}" alt="{{ product.name }}" loading="lazy"
+                             class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition duration-500">
+                    </div>
+
+                    <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B6B6B] block">
+                        {{ product.category.name|default:"Tecnología" }}
+                    </span>
+                    <h3 class="font-semibold text-sm text-[#18181B] leading-snug line-clamp-2 mt-1 min-h-[2.5em]">
+                        {{ product.name }}
+                    </h3>
                 </div>
-                <span class="text-xs font-semibold text-zinc-700 whitespace-nowrap">{{ cat.name }}</span>
+
+                <div class="pt-3 mt-3 border-t border-[#E5E3DC] flex items-end justify-between gap-2">
+                    <div class="min-w-0 tabular-nums">
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-base font-bold text-[#18181B]">{{ store_settings.currency_symbol }}{{ product.effective_price_retail|floatformat:2 }}</span>
+                            {% if product.discount_percent > 0 %}
+                            <del class="text-[11px] text-[#8A8A8A]">{{ store_settings.currency_symbol }}{{ product.price_retail|floatformat:2 }}</del>
+                            {% endif %}
+                        </div>
+                        <p class="text-[11px] text-[#9A5B25] font-medium truncate">
+                            Mayor {{ store_settings.currency_symbol }}{{ product.price_wholesale|floatformat:2 }} ({{ product.wholesale_min_qty }}+)
+                        </p>
+                    </div>
+                    <button type="button"
+                            onclick="quickAddProductToCart(event, {{ product.id }})"
+                            aria-label="Agregar {{ product.name }} al carrito"
+                            class="w-9 h-9 rounded-full bg-[#18181B] hover:bg-[#9A5B25] active:scale-95 text-[#FAF9F6] flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- =================================================================== -->
+    <!-- 3. EXPLORA POR CATEGORÍA (BLOQUES EDITORIALES)                      -->
+    <!-- =================================================================== -->
+    <section id="categoriesSection">
+        <div class="flex items-baseline justify-between gap-4 mb-5">
+            <div>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6B6B] block mb-1">Índice</span>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#18181B] tracking-tight">
+                    Explora por categoría
+                </h2>
+            </div>
+            <a href="{% url 'catalog:index' %}"
+               class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18181B] hover:text-[#9A5B25] transition shrink-0">
+                <span>Ver todo</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+        </div>
+
+        <div id="categoriesScrollTrack" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+            <a href="{% url 'catalog:index' %}"
+               class="cat-tile-card {% if current_category == 'todas' %}active{% endif %}">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="cat-tile-title truncate">Todo</span>
+                    <span class="cat-tile-badge">{{ total_products_count }}</span>
+                </div>
+                <span class="cat-tile-meta truncate">Catálogo completo</span>
+            </a>
+
+            {% for cat in categories %}
+            <a href="?categoria={{ cat.slug }}#catalogGrid"
+               class="cat-tile-card {% if current_category == cat.slug %}active{% endif %}"
+               title="Ver productos de {{ cat.name }}">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="cat-tile-title truncate">{{ cat.name|title }}</span>
+                    <span class="cat-tile-badge">{{ cat.prod_count }}</span>
+                </div>
+                <span class="cat-tile-meta truncate">{{ cat.prod_count }} {% if cat.prod_count == 1 %}producto{% else %}productos{% endif %}</span>
             </a>
             {% endfor %}
-
-            <!-- Rebajas Al Mayor -->
-            <a href="?solo_mayor={% if only_wholesale %}0{% else %}1{% endif %}"
-               class="cat-circle-item {% if only_wholesale %}active{% endif %}">
-                <div class="cat-circle-icon">
-                    <i class="fa-solid fa-percent"></i>
-                </div>
-                <span class="text-xs font-semibold text-zinc-700 whitespace-nowrap">Al Mayor</span>
-            </a>
         </div>
-    </div>
+    </section>
 
     <!-- =================================================================== -->
-    <!-- 2. BANNER PUBLICITARIO / DESCUENTO A ANCHO COMPLETO (100%)           -->
+    <!-- 4. BANNER EDITORIAL MAYOREO                                         -->
     <!-- =================================================================== -->
-    {% if not search_query and current_category == 'todas' and store_settings.promo_banner_active %}
-    {% with featured=products.0 %}
-    <div class="mb-8">
-        <!-- Banner Destacado Oscuro con Cuadrícula Sutil a 100% de Ancho -->
-        <div onclick="handlePromoBannerClick()"
-             class="w-full dark-grid-surface rounded-[22px] sm:rounded-[30px] p-4 sm:p-10 text-white relative overflow-hidden cursor-pointer group flex flex-col justify-between min-h-[250px] sm:min-h-[310px] shadow-lg transition hover:shadow-xl">
-            
-            <div class="relative z-10 max-w-[64%] sm:max-w-[55%]">
-                <!-- Mini Logo / Badge de Descuento o Colección -->
-                <div class="inline-flex items-center gap-1.5 sm:gap-2 bg-white/10 backdrop-blur-xs px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full mb-2 sm:mb-3.5 border border-white/15">
-                    <img src="/static/img/shibui_logo.png" alt="Logo" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-white object-contain">
-                    <span id="homePromoBadgeText" class="text-[9px] sm:text-[11px] font-bold uppercase tracking-widest text-zinc-200 truncate max-w-[130px] sm:max-w-none">
-                        {{ store_settings.promo_badge|default:"COLECCIÓN DESTACADA" }}
+    {% if not search_query and current_category == 'todas' %}
+    {% with promo_item=products.1|default:products.0 %}
+    <section>
+        <div class="promo-corporate-bg rounded-[28px] p-7 sm:p-10 lg:p-12 relative overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-7 space-y-5">
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A5B25]">
+                        Empresas & Distribuidores
                     </span>
+
+                    <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-[#18181B] tracking-tight leading-[1.08] text-balance">
+                        Tarifas al mayor en equipos y accesorios seleccionados.
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 max-w-lg pt-2 border-t border-[#E5E3DC]">
+                        <div>
+                            <span class="block text-xl sm:text-2xl font-semibold text-[#18181B] tabular-nums">{{ store_settings.global_wholesale_min_units }}</span>
+                            <span class="block text-[11px] text-[#6B6B6B] mt-0.5">Mín. volumen</span>
+                        </div>
+                        <div>
+                            <span class="block text-xl sm:text-2xl font-semibold text-[#9A5B25] tabular-nums">{{ store_settings.bcv_rate|floatformat:2 }}</span>
+                            <span class="block text-[11px] text-[#6B6B6B] mt-0.5">Tasa Bs.</span>
+                        </div>
+                        <div>
+                            <span class="block text-xl sm:text-2xl font-semibold text-[#18181B] tabular-nums">{{ total_products_count }}</span>
+                            <span class="block text-[11px] text-[#6B6B6B] mt-0.5">Modelos</span>
+                        </div>
+                        <div>
+                            <span class="block text-xl sm:text-2xl font-semibold text-[#18181B]">24h</span>
+                            <span class="block text-[11px] text-[#6B6B6B] mt-0.5">Despachos</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <a href="?solo_mayor=1"
+                           class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#18181B] hover:bg-[#27272A] active:scale-[0.98] text-[#FAF9F6] text-xs sm:text-sm font-medium transition">
+                            <span>Ver precios al mayor</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
                 </div>
 
-                <h2 id="homePromoTitleText" class="text-xl sm:text-4xl font-extrabold leading-tight tracking-tight line-clamp-2">
-                    {% if store_settings.promo_title %}{{ store_settings.promo_title }}{% elif featured %}{{ featured.name }}{% else %}Colección Exclusiva{% endif %}
-                </h2>
-
-                <div class="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-1.5 sm:gap-2.5">
-                    <span id="homePromoPriceText" class="text-xl sm:text-3xl font-extrabold text-white">
-                        {% if store_settings.promo_price %}{{ store_settings.promo_price }}{% elif featured %}{{ store_settings.currency_symbol }}{{ featured.price_retail|floatformat:0 }}{% endif %}
-                    </span>
-                    <span id="homePromoPriceNoteText" class="text-[10px] sm:text-sm text-zinc-400">
-                        {% if store_settings.promo_price_note %}{{ store_settings.promo_price_note }}{% elif featured %}/ Tallas Disponibles{% endif %}
-                    </span>
+                <div class="md:col-span-5 flex items-center justify-center">
+                    <div class="relative w-full max-w-[300px] aspect-[4/3] rounded-[22px] bg-white border border-[#E5E3DC] flex items-center justify-center p-6 overflow-clip">
+                        {% if promo_item %}
+                        <img src="{{ promo_item.main_image }}"
+                             alt="{{ promo_item.name }}"
+                             onclick="openProductDetailModal({{ promo_item.id }})"
+                             class="w-full h-full object-contain mix-blend-multiply cursor-pointer hover:scale-105 transition duration-300">
+                        {% endif %}
+                    </div>
                 </div>
-
-                <p id="homePromoWholesaleText" class="text-[11px] sm:text-sm text-zinc-300 mt-1 sm:mt-1.5 font-medium line-clamp-1 sm:line-clamp-none">
-                    {% if store_settings.promo_wholesale_note %}
-                        {{ store_settings.promo_wholesale_note }}
-                    {% elif featured %}
-                        Al Mayor: <strong class="text-white">{{ store_settings.currency_symbol }}{{ featured.price_wholesale|floatformat:2 }}</strong> (desde {{ featured.wholesale_min_qty }} uds)
-                    {% endif %}
-                </p>
-
-                <div class="mt-4 sm:mt-6 flex items-center gap-2 sm:gap-3">
-                    <button type="button" id="homePromoBtnText"
-                            class="px-4 sm:px-6 py-2 sm:py-3 rounded-full bg-white text-[#141414] font-extrabold text-xs sm:text-sm tracking-wide group-hover:scale-105 transition shadow-md">
-                        {{ store_settings.promo_button_text|default:"Comprar Ahora" }}
-                    </button>
-                    <span class="text-xs text-zinc-300 hidden sm:inline font-semibold">Ver detalles →</span>
-                </div>
-            </div>
-
-            <!-- Imagen Derecha Estilo Recorte Hero -->
-            <div class="absolute right-0 top-0 bottom-0 w-[44%] sm:w-[46%] overflow-hidden pointer-events-none">
-                <img id="homePromoImg"
-                     src="{% if store_settings.promo_image_url %}{{ store_settings.promo_image_url }}{% elif store_settings.promo_product %}{{ store_settings.promo_product.image_url }}{% elif featured %}{{ featured.image_url }}{% endif %}"
-                     alt="Publicidad"
-                     class="w-full h-full object-cover object-center opacity-95 group-hover:scale-105 transition duration-500"
-                     style="mask-image: linear-gradient(to right, transparent 0%, black 24%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 24%);">
             </div>
         </div>
-    </div>
+    </section>
     {% endwith %}
     {% endif %}
 
     <!-- =================================================================== -->
-    <!-- BARRA Y PANEL DE FILTROS ACTIVABLE (COMPACTO Y ULTRA RÁPIDO)        -->
+    <!-- 5. CATÁLOGO DE PRODUCTOS + BARRA DE FILTROS                         -->
     <!-- =================================================================== -->
-    <div class="mb-6 space-y-3">
-        
-        <!-- BARRA SLIM COMPACTA (Visible siempre, ocupa mínimo espacio) -->
-        <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-zinc-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
-            
-            <!-- Botón Principal "Filtros" + Chips Rápidos -->
-            <div class="flex items-center gap-2 flex-wrap min-w-0">
-                <!-- Botón Activar / Desplegar Filtros -->
+    <section id="catalogGrid" class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#E5E3DC]">
+            <div class="flex items-baseline gap-3 flex-wrap">
+                <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-[#18181B] tracking-tight">
+                    Todos los productos
+                </h2>
+                <span class="text-xs font-medium text-[#6B6B6B] tabular-nums">{{ products|length }} {% if products|length == 1 %}modelo{% else %}modelos{% endif %}</span>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" onclick="toggleFilterPanel()"
-                        class="px-4 py-2 rounded-xl bg-[#141414] hover:bg-black text-white text-xs font-bold transition flex items-center gap-2 shadow-xs shrink-0 cursor-pointer">
-                    <i class="fa-solid fa-sliders text-xs text-amber-400"></i>
+                        class="px-4 py-2 rounded-full bg-white border border-[#E5E3DC] hover:border-[#18181B] active:scale-[0.98] text-[#18181B] text-xs font-medium transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-sliders text-[11px] text-[#9A5B25]"></i>
                     <span>Filtros</span>
                     {% if active_filters_count > 0 %}
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#18181B] text-white text-[10px] font-semibold tabular-nums leading-none">
                         {{ active_filters_count }}
                     </span>
                     {% endif %}
-                    <i id="filterBarChevron" class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform duration-300"></i>
+                    <i id="filterBarChevron" class="fa-solid fa-chevron-down text-[9px] text-[#6B6B6B] transition-transform duration-300"></i>
                 </button>
 
-                <!-- Chips Descartables de Filtros Activos en la misma barra -->
-                {% if active_filters_count > 0 or search_query %}
-                <div class="flex items-center gap-1.5 flex-wrap overflow-x-auto py-0.5">
-                    {% if search_query %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-[#141414] text-[11px] font-bold border border-zinc-200">
-                        <span>"{{ search_query }}"</span>
-                        <button type="button" onclick="applyCatalogFilter('q', '')" class="hover:text-red-500 font-black text-xs leading-none">&times;</button>
-                    </span>
-                    {% endif %}
-
-                    {% if current_category != 'todas' %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-[#141414] text-[11px] font-bold border border-zinc-200">
-                        <span>{{ current_category }}</span>
-                        <button type="button" onclick="applyCatalogFilter('categoria', 'todas')" class="hover:text-red-500 font-black text-xs leading-none">&times;</button>
-                    </span>
-                    {% endif %}
-
-                    {% if current_size != 'todas' %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-[#141414] text-[11px] font-bold border border-zinc-200">
-                        <span>Talla {{ current_size }}</span>
-                        <button type="button" onclick="applyCatalogFilter('talla', 'todas')" class="hover:text-red-500 font-black text-xs leading-none">&times;</button>
-                    </span>
-                    {% endif %}
-
-                    {% if current_color != 'todos' %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-[#141414] text-[11px] font-bold border border-zinc-200">
-                        <span>Color {{ current_color }}</span>
-                        <button type="button" onclick="applyCatalogFilter('color', 'todos')" class="hover:text-red-500 font-black text-xs leading-none">&times;</button>
-                    </span>
-                    {% endif %}
-
-                    {% if only_wholesale %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-[#141414] text-[11px] font-bold border border-zinc-200">
-                        <span>🔥 Al Mayor</span>
-                        <button type="button" onclick="applyCatalogFilter('solo_mayor', '0')" class="hover:text-red-500 font-black text-xs leading-none">&times;</button>
-                    </span>
-                    {% endif %}
-
-                    {% if only_immediate %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-[#141414] text-[11px] font-bold border border-zinc-200">
-                        <span>⚡ Inmediata</span>
-                        <button type="button" onclick="applyCatalogFilter('disponible', '0')" class="hover:text-red-500 font-black text-xs leading-none">&times;</button>
-                    </span>
-                    {% endif %}
-
-                    {% if price_max and price_max != '100' %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-[#141414] text-[11px] font-bold border border-zinc-200">
-                        <span>Hasta ${{ price_max }}</span>
-                        <button type="button" onclick="applyCatalogFilter('precio_max', '')" class="hover:text-red-500 font-black text-xs leading-none">&times;</button>
-                    </span>
-                    {% endif %}
-
-                    <!-- Botón Limpiar Todo -->
-                    <button type="button" onclick="resetAllFilters()"
-                            class="px-2 py-1 text-[11px] font-bold text-red-600 hover:text-red-800 hover:underline">
-                        Limpiar todo
-                    </button>
-                </div>
-                {% else %}
-                <span class="text-xs text-zinc-400 hidden sm:inline">
-                    Toca para filtrar por talla, color o precio
-                </span>
-                {% endif %}
-            </div>
-
-            <!-- Contador de Prendas a la derecha -->
-            <div class="text-xs text-zinc-500 font-medium shrink-0 ml-auto pr-1">
-                <strong class="text-[#141414] font-extrabold">{{ products|length }}</strong> prendas
+                <a href="{% url 'catalog:index' %}"
+                   class="px-4 py-2 rounded-full bg-[#F3F1EC] hover:bg-[#E5E3DC] active:scale-[0.98] text-[#18181B] text-xs font-medium transition inline-flex items-center gap-1.5">
+                    <span>Ver todo</span>
+                </a>
             </div>
         </div>
 
-        <!-- PANEL DESPLEGABLE (Oculto por defecto en móvil y PC, se activa con un clic) -->
-        <div id="filterPanelContent" class="hidden bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200 shadow-lg transition-all">
-            
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-100">
+        <!-- Chips de Filtros Activos -->
+        {% if active_filters_count > 0 or search_query %}
+        <div class="flex items-center gap-1.5 flex-wrap py-1">
+            {% if search_query %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#18181B] text-[11px] font-semibold border border-[#E5E3DC]">
+                <span>"{{ search_query }}"</span>
+                <button type="button" onclick="applyCatalogFilter('q', '')" class="hover:text-red-600 font-bold text-xs leading-none">&times;</button>
+            </span>
+            {% endif %}
+            {% if current_category != 'todas' %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#18181B] text-[11px] font-semibold border border-[#E5E3DC]">
+                <span>{{ current_category }}</span>
+                <button type="button" onclick="applyCatalogFilter('categoria', 'todas')" class="hover:text-red-600 font-bold text-xs leading-none">&times;</button>
+            </span>
+            {% endif %}
+            {% if current_size != 'todas' %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#18181B] text-[11px] font-semibold border border-[#E5E3DC]">
+                <span>Variante {{ current_size }}</span>
+                <button type="button" onclick="applyCatalogFilter('talla', 'todas')" class="hover:text-red-600 font-bold text-xs leading-none">&times;</button>
+            </span>
+            {% endif %}
+            {% if current_color != 'todos' %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#18181B] text-[11px] font-semibold border border-[#E5E3DC]">
+                <span>Color {{ current_color }}</span>
+                <button type="button" onclick="applyCatalogFilter('color', 'todos')" class="hover:text-red-600 font-bold text-xs leading-none">&times;</button>
+            </span>
+            {% endif %}
+            {% if only_wholesale %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FBF5EE] text-[#9A5B25] text-[11px] font-semibold border border-[#E5E3DC]">
+                <span>Al Mayor</span>
+                <button type="button" onclick="applyCatalogFilter('solo_mayor', '0')" class="hover:text-red-600 font-bold text-xs leading-none">&times;</button>
+            </span>
+            {% endif %}
+            {% if only_immediate %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#18181B] text-[11px] font-semibold border border-[#E5E3DC]">
+                <span>Inmediata</span>
+                <button type="button" onclick="applyCatalogFilter('disponible', '0')" class="hover:text-red-600 font-bold text-xs leading-none">&times;</button>
+            </span>
+            {% endif %}
+            {% if price_max and price_max != '100' %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#18181B] text-[11px] font-semibold border border-[#E5E3DC]">
+                <span>Hasta ${{ price_max }}</span>
+                <button type="button" onclick="applyCatalogFilter('precio_max', '')" class="hover:text-red-600 font-bold text-xs leading-none">&times;</button>
+            </span>
+            {% endif %}
+            <button type="button" onclick="resetAllFilters()"
+                    class="px-2.5 py-1 text-[11px] font-semibold text-[#9A5B25] hover:underline">
+                Limpiar todo
+            </button>
+        </div>
+        {% endif %}
+
+        <!-- PANEL DESPLEGABLE DE FILTROS -->
+        <div id="filterPanelContent" class="hidden bg-white rounded-[24px] p-5 sm:p-6 border border-[#E5E3DC] shadow-lg transition-all max-h-[85dvh] overflow-y-auto overscroll-contain custom-scrollbar">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E5E3DC]">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <h4 class="text-xs font-extrabold text-[#141414] uppercase tracking-wider">Opciones de Filtrado</h4>
+                    <span class="w-2 h-2 rounded-full bg-[#9A5B25]"></span>
+                    <h4 class="text-xs font-semibold text-[#18181B] uppercase tracking-[0.12em]">Opciones de Filtrado</h4>
                 </div>
-                <button type="button" onclick="toggleFilterPanel()" class="text-xs font-bold text-zinc-400 hover:text-black flex items-center gap-1">
+                <button type="button" onclick="toggleFilterPanel()" class="text-xs font-semibold text-[#6B6B6B] hover:text-[#18181B] flex items-center gap-1">
                     <span>Cerrar</span>
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
 
             <div class="space-y-5">
-                
-                <!-- Fila 1: Tallas y Modalidades -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    
-                    <!-- Selector de Tallas -->
                     <div class="lg:col-span-7 space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs font-extrabold text-[#141414] uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-ruler-combined text-zinc-500 text-[11px]"></i>
-                                <span>Talla</span>
+                            <label class="text-xs font-semibold text-[#18181B] uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-microchip text-[#9A5B25] text-[11px]"></i>
+                                <span>Capacidad / Variante</span>
+                                <span class="text-[10px] font-normal text-[#6B6B6B] normal-case">({{ sizes|length }} disponibles)</span>
                             </label>
                             {% if current_size != 'todas' %}
-                            <button type="button" onclick="applyCatalogFilter('talla', 'todas')" class="text-[11px] text-zinc-400 hover:text-black underline font-medium">
-                                Quitar talla
+                            <button type="button" onclick="applyCatalogFilter('talla', 'todas')" class="text-[11px] text-[#6B6B6B] hover:text-[#18181B] underline font-medium">
+                                Quitar
                             </button>
                             {% endif %}
                         </div>
-                        
-                        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                        <div class="max-h-48 overflow-y-auto overscroll-contain pr-1.5 space-y-1.5 rounded-2xl border border-[#E5E3DC] bg-[#FAF9F6] p-2 custom-scrollbar">
                             <button type="button" onclick="applyCatalogFilter('talla', 'todas')"
-                                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {% if current_size == 'todas' %}bg-[#141414] text-white shadow-xs{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                Todas
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if current_size == 'todas' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Todas las variantes</span>
+                                {% if current_size == 'todas' %}<span>✓</span>{% endif %}
                             </button>
                             {% for s in sizes %}
                             <button type="button" onclick="applyCatalogFilter('talla', '{{ s.name|escapejs }}')"
-                                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {% if current_size == s.name %}bg-[#141414] text-white shadow-xs ring-2 ring-[#141414]{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                {{ s.name }}
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if current_size == s.name %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>{{ s.name }}</span>
+                                {% if current_size == s.name %}<span>✓</span>{% endif %}
                             </button>
                             {% endfor %}
                         </div>
                     </div>
 
-                    <!-- Modalidad y Disponibilidad -->
                     <div class="lg:col-span-5 space-y-2">
-                        <label class="text-xs font-extrabold text-[#141414] uppercase tracking-wider flex items-center gap-1.5">
-                            <i class="fa-solid fa-bolt text-amber-500 text-[11px]"></i>
+                        <label class="text-xs font-semibold text-[#18181B] uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-[#9A5B25] text-[11px]"></i>
                             <span>Modalidad & Entrega</span>
                         </label>
-
                         <div class="grid grid-cols-2 gap-2">
-                            <!-- Toggle Al Mayor -->
                             <button type="button"
                                     onclick="applyCatalogFilter('solo_mayor', '{% if only_wholesale %}0{% else %}1{% endif %}')"
-                                    class="p-2.5 rounded-xl border text-left transition flex items-center justify-between {% if only_wholesale %}bg-[#141414] text-white border-[#141414] shadow-xs{% else %}bg-[#F5F5F5] text-zinc-800 border-zinc-200/80 hover:border-zinc-400{% endif %}">
+                                    class="p-2.5 rounded-xl border text-left transition flex items-center justify-between {% if only_wholesale %}bg-[#18181B] text-[#FAF9F6] border-[#18181B]{% else %}bg-[#FAF9F6] text-[#18181B] border-[#E5E3DC] hover:border-[#18181B]{% endif %}">
                                 <div class="min-w-0 pr-1">
-                                    <span class="block text-xs font-extrabold truncate">🔥 Al Mayor</span>
-                                    <span class="block text-[10px] {% if only_wholesale %}text-zinc-300{% else %}text-zinc-500{% endif %} truncate">Precios por bulto</span>
+                                    <span class="block text-xs font-semibold truncate">Al Mayor</span>
+                                    <span class="block text-[10px] {% if only_wholesale %}text-[#D4D1C7]{% else %}text-[#6B6B6B]{% endif %} truncate">Por volumen</span>
                                 </div>
-                                <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] {% if only_wholesale %}bg-white text-black font-black{% else %}border border-zinc-400 text-transparent{% endif %}">✓</span>
+                                <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] {% if only_wholesale %}bg-white text-[#18181B] font-bold{% else %}border border-[#D4D1C7] text-transparent{% endif %}">✓</span>
                             </button>
 
-                            <!-- Toggle Entrega Inmediata -->
                             <button type="button"
                                     onclick="applyCatalogFilter('disponible', '{% if only_immediate %}0{% else %}1{% endif %}')"
-                                    class="p-2.5 rounded-xl border text-left transition flex items-center justify-between {% if only_immediate %}bg-[#141414] text-white border-[#141414] shadow-xs{% else %}bg-[#F5F5F5] text-zinc-800 border-zinc-200/80 hover:border-zinc-400{% endif %}">
+                                    class="p-2.5 rounded-xl border text-left transition flex items-center justify-between {% if only_immediate %}bg-[#18181B] text-[#FAF9F6] border-[#18181B]{% else %}bg-[#FAF9F6] text-[#18181B] border-[#E5E3DC] hover:border-[#18181B]{% endif %}">
                                 <div class="min-w-0 pr-1">
-                                    <span class="block text-xs font-extrabold truncate">⚡ Inmediata</span>
-                                    <span class="block text-[10px] {% if only_immediate %}text-zinc-300{% else %}text-zinc-500{% endif %} truncate">En stock hoy</span>
+                                    <span class="block text-xs font-semibold truncate">Inmediata</span>
+                                    <span class="block text-[10px] {% if only_immediate %}text-[#D4D1C7]{% else %}text-[#6B6B6B]{% endif %} truncate">En stock hoy</span>
                                 </div>
-                                <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] {% if only_immediate %}bg-white text-black font-black{% else %}border border-zinc-400 text-transparent{% endif %}">✓</span>
+                                <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] {% if only_immediate %}bg-white text-[#18181B] font-bold{% else %}border border-[#D4D1C7] text-transparent{% endif %}">✓</span>
                             </button>
                         </div>
                     </div>
-
                 </div>
 
-                <!-- Fila 2: Paleta de Colores y Rango de Precio -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-3 border-t border-zinc-100">
-                    
-                    <!-- Selector de Colores -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-3 border-t border-[#E5E3DC]">
                     <div class="lg:col-span-7 space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs font-extrabold text-[#141414] uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-palette text-zinc-500 text-[11px]"></i>
+                            <label class="text-xs font-semibold text-[#18181B] uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-palette text-[#9A5B25] text-[11px]"></i>
                                 <span>Color</span>
                             </label>
                             {% if current_color != 'todos' %}
-                            <button type="button" onclick="applyCatalogFilter('color', 'todos')" class="text-[11px] text-zinc-400 hover:text-black underline font-medium">
-                                Quitar color
-                            </button>
+                            <button type="button" onclick="applyCatalogFilter('color', 'todos')" class="text-[11px] text-[#6B6B6B] hover:text-[#18181B] underline font-medium">Quitar</button>
                             {% endif %}
                         </div>
-
-                        <div class="flex flex-wrap items-center gap-2">
-                            <!-- Todos los colores -->
+                        <div class="max-h-48 overflow-y-auto pr-1.5 space-y-1.5 rounded-2xl border border-[#E5E3DC] bg-[#FAF9F6] p-2 custom-scrollbar">
                             <button type="button" onclick="applyCatalogFilter('color', 'todos')"
-                                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {% if current_color == 'todos' %}bg-[#141414] text-white shadow-xs{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-rose-500 via-amber-400 to-indigo-500 shadow-2xs"></span>
-                                <span>Todos</span>
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if current_color == 'todos' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Todos los colores</span>
+                                {% if current_color == 'todos' %}<span>✓</span>{% endif %}
                             </button>
-
                             {% for c in colors %}
                             <button type="button" onclick="applyCatalogFilter('color', '{{ c.name|escapejs }}')"
-                                    title="{{ c.name }}"
-                                    class="group relative px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {% if current_color == c.name %}bg-[#141414] text-white shadow-xs ring-2 ring-[#141414]{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                <span class="w-3.5 h-3.5 rounded-full border border-black/20 shadow-2xs shrink-0" style="background-color: {{ c.hex_code }};"></span>
-                                <span>{{ c.name }}</span>
-                                {% if current_color == c.name %}
-                                <span class="text-[10px] font-black text-emerald-400">✓</span>
-                                {% endif %}
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if current_color == c.name %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span class="flex items-center gap-2 min-w-0">
+                                    <span class="w-4 h-4 rounded-full border border-black/20 shrink-0" style="background-color: {{ c.hex_code }};"></span>
+                                    <span class="truncate">{{ c.name }}</span>
+                                </span>
+                                {% if current_color == c.name %}<span>✓</span>{% endif %}
                             </button>
                             {% endfor %}
                         </div>
                     </div>
 
-                    <!-- Presupuesto Máximo -->
                     <div class="lg:col-span-5 space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs font-extrabold text-[#141414] uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-tag text-zinc-500 text-[11px]"></i>
+                            <label class="text-xs font-semibold text-[#18181B] uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-tag text-[#9A5B25] text-[11px]"></i>
                                 <span>Presupuesto Máximo</span>
                             </label>
-                            <span class="text-xs font-bold text-[#141414]">
+                            <span class="text-xs font-semibold text-[#18181B] tabular-nums">
                                 {% if price_max and price_max != '100' %}Hasta ${{ price_max }} USD{% else %}Sin límite{% endif %}
                             </span>
                         </div>
-
-                        <div class="flex flex-wrap gap-1.5">
+                        <div class="max-h-48 overflow-y-auto overscroll-contain pr-1.5 space-y-1.5 rounded-2xl border border-[#E5E3DC] bg-[#FAF9F6] p-2 custom-scrollbar">
                             <button type="button" onclick="applyCatalogFilter('precio_max', '')"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition {% if not price_max or price_max == '100' %}bg-[#141414] text-white shadow-xs{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                Todos
-                            </button>
-                            <button type="button" onclick="applyCatalogFilter('precio_max', '15')"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition {% if price_max == '15' %}bg-[#141414] text-white shadow-xs{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                Hasta $15
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if not price_max or price_max == '100' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Todos (Sin límite)</span>
+                                {% if not price_max or price_max == '100' %}<span>✓</span>{% endif %}
                             </button>
                             <button type="button" onclick="applyCatalogFilter('precio_max', '25')"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition {% if price_max == '25' %}bg-[#141414] text-white shadow-xs{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                Hasta $25
-                            </button>
-                            <button type="button" onclick="applyCatalogFilter('precio_max', '35')"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition {% if price_max == '35' %}bg-[#141414] text-white shadow-xs{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                Hasta $35
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if price_max == '25' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Hasta $25 USD</span>
+                                {% if price_max == '25' %}<span>✓</span>{% endif %}
                             </button>
                             <button type="button" onclick="applyCatalogFilter('precio_max', '50')"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition {% if price_max == '50' %}bg-[#141414] text-white shadow-xs{% else %}bg-[#F5F5F5] text-zinc-700 hover:bg-zinc-200 border border-zinc-200/70{% endif %}">
-                                Hasta $50
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if price_max == '50' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Hasta $50 USD</span>
+                                {% if price_max == '50' %}<span>✓</span>{% endif %}
+                            </button>
+                            <button type="button" onclick="applyCatalogFilter('precio_max', '150')"
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if price_max == '150' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Hasta $150 USD</span>
+                                {% if price_max == '150' %}<span>✓</span>{% endif %}
+                            </button>
+                            <button type="button" onclick="applyCatalogFilter('precio_max', '500')"
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if price_max == '500' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Hasta $500 USD</span>
+                                {% if price_max == '500' %}<span>✓</span>{% endif %}
+                            </button>
+                            <button type="button" onclick="applyCatalogFilter('precio_max', '1200')"
+                                    class="w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between {% if price_max == '1200' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-white text-[#18181B] hover:bg-[#F3F1EC] border border-[#E5E3DC]{% endif %}">
+                                <span>Hasta $1,200 USD</span>
+                                {% if price_max == '1200' %}<span>✓</span>{% endif %}
                             </button>
                         </div>
                     </div>
-
                 </div>
-
             </div>
 
-            <!-- Botón inferior para cerrar y ver prendas -->
-            <div class="mt-5 pt-4 border-t border-zinc-100 flex items-center justify-between gap-3">
-                <button type="button" onclick="resetAllFilters()" class="text-xs font-semibold text-zinc-500 hover:text-red-600">
+            <div class="mt-5 pt-4 border-t border-[#E5E3DC] flex items-center justify-between gap-3">
+                <button type="button" onclick="resetAllFilters()" class="text-xs font-semibold text-[#6B6B6B] hover:text-red-700">
                     Restablecer todo
                 </button>
                 <button type="button" onclick="toggleFilterPanel()"
-                        class="px-5 py-2.5 rounded-xl bg-[#141414] hover:bg-black text-white text-xs font-extrabold transition shadow-xs flex items-center gap-2">
+                        class="px-5 py-2.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-[#FAF9F6] text-xs font-semibold transition flex items-center gap-2">
                     <i class="fa-solid fa-check"></i>
-                    <span>Ver {{ products|length }} Prendas</span>
+                    <span>Ver {{ products|length }} Productos</span>
                 </button>
             </div>
-
         </div>
 
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- 3. GRILLA BENTO DE PRENDAS (Tarjetas Claras y Oscuras Alternadas)   -->
-    <!-- =================================================================== -->
-    <div class="bg-white rounded-[22px] sm:rounded-[32px] p-3 sm:p-6 shadow-xs border border-zinc-200/60">
-        <div class="flex items-center justify-between mb-3.5 sm:mb-4 px-1">
-            <div>
-                <h3 class="text-base sm:text-xl font-extrabold text-[#141414] tracking-tight">Colección del Catálogo</h3>
-                <p class="text-[11px] sm:text-xs text-zinc-400">Selecciona una prenda para elegir talla, color y ver precios al mayor</p>
-            </div>
-            <span class="text-[10px] sm:text-xs font-bold text-zinc-500 bg-[#F3F3F3] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full shrink-0">
-                {{ products|length }} modelos
-            </span>
-        </div>
-
+        <!-- GRILLA DE PRODUCTOS EDITORIALES DETALLADOS -->
         {% if products %}
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {% for product in products %}
-            {% cycle 'light' 'dark' 'light' 'light' as card_theme silent %}
-            
             <article onclick="openProductDetailModal({{ product.id }})"
-                     class="{% if card_theme == 'dark' %}st-card-dark{% else %}st-card-light{% endif %} p-2.5 sm:p-4 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
-                
-                <!-- Cabecera de la tarjeta: Nombre + Tallas Disponibles + Botón '+' -->
-                <div class="flex items-start justify-between gap-1 sm:gap-2 mb-2 sm:mb-2.5">
-                    <div class="min-w-0">
-                        <h4 class="font-extrabold text-xs sm:text-base leading-snug truncate {% if card_theme == 'dark' %}text-white{% else %}text-[#141414]{% endif %}">
-                            {{ product.name }}
-                        </h4>
-                        <p class="text-[10px] sm:text-[11px] {% if card_theme == 'dark' %}text-zinc-400{% else %}text-zinc-500{% endif %} truncate mt-0.5">
-                            Tallas: {% for s in product.sizes.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-                        </p>
+                     class="nt-product-card p-3.5 sm:p-5 flex flex-col justify-between cursor-pointer group relative">
+
+                <!-- Cabecera Detallada: Badges de Descuento / Mayorista + Vista Rápida -->
+                <div class="flex items-start justify-between gap-2 min-h-[24px] mb-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        {% if product.discount_percent > 0 %}
+                        <span class="px-2 py-0.5 rounded-full bg-[#9A5B25] text-white text-[10px] font-semibold tabular-nums">
+                            -{{ product.discount_percent }}%
+                        </span>
+                        {% endif %}
+                        {% if product.price_wholesale < product.price_retail %}
+                        <span class="px-2 py-0.5 rounded-full bg-[#F3F1EC] text-[#18181B] text-[10px] font-semibold">
+                            Al Mayor
+                        </span>
+                        {% elif product.is_immediate %}
+                        <span class="px-2 py-0.5 rounded-full bg-[#FBF5EE] text-[#9A5B25] text-[10px] font-semibold">
+                            Inmediata
+                        </span>
+                        {% endif %}
                     </div>
 
                     <button type="button"
-                            class="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 flex items-center justify-center text-xs font-bold transition {% if card_theme == 'dark' %}bg-white/15 text-white group-hover:bg-white group-hover:text-black{% else %}bg-white text-[#141414] shadow-2xs group-hover:bg-[#2B2B2B] group-hover:text-white{% endif %}">
-                        <i class="fa-solid fa-plus text-[9px] sm:text-[10px]"></i>
+                            onclick="event.stopPropagation(); openProductDetailModal({{ product.id }})"
+                            aria-label="Vista rápida de {{ product.name }}"
+                            title="Vista rápida"
+                            class="w-7 h-7 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] text-[#18181B] sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#18181B] hover:text-white flex items-center justify-center transition shrink-0">
+                        <i class="fa-regular fa-eye text-[11px]"></i>
                     </button>
                 </div>
 
-                <!-- Imagen de la prenda con botón "Comprar" superpuesto -->
-                <div class="relative rounded-xl sm:rounded-2xl overflow-hidden aspect-[4/5] {% if card_theme == 'dark' %}bg-zinc-800{% else %}bg-white{% endif %}">
+                <!-- Escenario Limpio de Imagen -->
+                <div class="relative aspect-[4/3] rounded-2xl bg-[#FAF9F6] flex items-center justify-center p-3 sm:p-4 overflow-clip my-1">
                     <img src="{{ product.main_image }}"
                          alt="{{ product.name }}"
                          loading="lazy"
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-
-                    <!-- Etiqueta de Rebaja al Mayor arriba a la izquierda + Calificación a la derecha -->
-                    <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 right-1.5 sm:right-2.5 flex items-center justify-between gap-1">
-                        <span class="rounded-full bg-black/75 backdrop-blur-xs text-white px-1.5 sm:px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold truncate max-w-[70%] sm:max-w-none">
-                            Mayor: {{ store_settings.currency_symbol }}{{ product.price_wholesale|floatformat:2 }} ({{ product.wholesale_min_qty }}+)
-                        </span>
-                        <div class="flex items-center gap-1 shrink-0">
-                            {% if product.gallery_images.count > 1 %}
-                            <span class="rounded-full bg-black/60 backdrop-blur-xs text-white px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[9px] font-bold flex items-center gap-0.5">
-                                <i class="fa-solid fa-camera text-[7px] sm:text-[8px]"></i> {{ product.gallery_images.count }}
-                            </span>
-                            {% endif %}
-                            <span class="rounded-full bg-white/90 backdrop-blur-xs text-[#141414] px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold shadow-2xs flex items-center gap-0.5">
-                                <span class="text-amber-500">★</span> {{ product.avg_rating|floatformat:1 }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Píldora "Comprar" abajo a la izquierda sobre la foto -->
-                    <div class="absolute bottom-1.5 sm:bottom-2.5 left-1.5 sm:left-2.5 right-1.5 sm:right-2.5 flex items-center justify-between gap-1">
-                        <span class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold shadow-md transition {% if card_theme == 'dark' %}bg-[#2B2B2B]/90 text-white border border-white/20 group-hover:bg-white group-hover:text-black{% else %}bg-[#333333] text-white group-hover:bg-black{% endif %}">
-                            Comprar
-                        </span>
-
-                        <!-- Puntos de color a la derecha -->
-                        <div class="flex items-center gap-0.5 sm:gap-1 bg-white/90 backdrop-blur-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full shadow-2xs">
-                            {% for color in product.colors_preview|slice:":3" %}
-                            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-black/20 inline-block shrink-0"
-                                  style="background-color: {{ color.hex_code }};"
-                                  title="{{ color.name }}"></span>
-                            {% endfor %}
-                            {% if product.extra_colors_count > 0 %}
-                            <span class="text-[8px] sm:text-[9px] font-extrabold text-zinc-700">+{{ product.extra_colors_count }}</span>
-                            {% endif %}
-                        </div>
-                    </div>
+                         class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition duration-500">
                 </div>
 
-                <!-- Pie de la tarjeta: Precio Detal vs Precio al Mayor -->
-                <div class="mt-2 sm:mt-3 pt-1.5 sm:pt-2 flex items-center justify-between text-xs">
+                <!-- Cuerpo de la Tarjeta -->
+                <div class="flex flex-col flex-1 justify-between gap-3 pt-3">
                     <div>
-                        <span class="text-[9px] sm:text-[10px] {% if card_theme == 'dark' %}text-zinc-400{% else %}text-zinc-500{% endif %} block">Detal</span>
-                        <span class="font-extrabold text-xs sm:text-sm {% if card_theme == 'dark' %}text-white{% else %}text-[#141414]{% endif %}">
-                            {{ store_settings.currency_symbol }}{{ product.price_retail|floatformat:2 }}
-                        </span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B6B6B] truncate">
+                                {{ product.category.name|default:"Tecnología" }}
+                            </span>
+                            <span class="text-[10px] font-medium uppercase text-[#8A8A8A]">
+                                {{ product.currency|default:store_settings.currency_code }}
+                            </span>
+                        </div>
+                        <h3 class="font-semibold text-sm sm:text-[15px] text-[#18181B] leading-snug line-clamp-2 min-h-[2.6em]">
+                            {{ product.name }}
+                        </h3>
+
+                        <!-- Reseñas -->
+                        {% if product.reviews_count > 0 %}
+                        <div class="flex items-center gap-1 text-[11px] mt-1">
+                            <span class="text-[#9A5B25] tracking-tighter">★★★★★</span>
+                            <span class="text-[#6B6B6B] tabular-nums">({{ product.reviews_count }})</span>
+                        </div>
+                        {% endif %}
                     </div>
-                    <div class="text-right">
-                        <span class="text-[9px] sm:text-[10px] {% if card_theme == 'dark' %}text-zinc-300{% else %}text-zinc-500{% endif %} block">Mayor ({{ product.wholesale_min_qty }}+)</span>
-                        <span class="font-extrabold text-xs sm:text-sm {% if card_theme == 'dark' %}text-emerald-300{% else %}text-emerald-700{% endif %}">
-                            {{ store_settings.currency_symbol }}{{ product.price_wholesale|floatformat:2 }}
-                        </span>
+
+                    <!-- Pie: Precio + Botón Rápido de Carrito -->
+                    <div class="pt-3 border-t border-[#E5E3DC] flex items-end justify-between gap-2 mt-auto">
+                        <div class="min-w-0">
+                            <div class="flex items-baseline gap-1.5 flex-wrap tabular-nums">
+                                <span class="text-sm sm:text-base font-bold text-[#18181B] leading-none">
+                                    {{ store_settings.currency_symbol }}{{ product.effective_price_retail|floatformat:2 }}
+                                </span>
+                                {% if product.discount_percent > 0 %}
+                                <del class="text-[11px] font-normal text-[#8A8A8A] leading-none">
+                                    {{ store_settings.currency_symbol }}{{ product.price_retail|floatformat:2 }}
+                                </del>
+                                {% endif %}
+                            </div>
+                            <p class="text-[11px] font-medium text-[#9A5B25] tabular-nums truncate mt-1">
+                                Mayor {{ store_settings.currency_symbol }}{{ product.price_wholesale|floatformat:2 }} · {{ product.wholesale_min_qty }}+
+                            </p>
+                        </div>
+
+                        <button type="button"
+                                onclick="quickAddProductToCart(event, {{ product.id }})"
+                                aria-label="Agregar {{ product.name }} al carrito"
+                                title="Agregar rápido al carrito"
+                                class="px-3 py-2 rounded-full bg-[#18181B] hover:bg-[#9A5B25] active:scale-95 text-[#FAF9F6] text-[11px] font-medium transition shrink-0 inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-bag-shopping text-[10px]"></i>
+                            <span class="hidden sm:inline">Agregar</span>
+                        </button>
                     </div>
                 </div>
 
             </article>
             {% endfor %}
         </div>
-        {% else %}
-        <div class="text-center py-14">
-            <p class="text-base font-bold text-[#141414]">No encontramos prendas con ese filtro</p>
-            <a href="{% url 'catalog:index' %}" class="mt-3 inline-block px-5 py-2.5 rounded-full bg-[#2B2B2B] text-white text-xs font-bold">
-                Ver Todas las Prendas →
+        {% if has_more_products %}
+        <div class="mt-8 text-center">
+            <a href="?ver_todos=1#catalogGrid"
+               class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#18181B] hover:bg-[#27272A] active:scale-[0.98] text-[#FAF9F6] text-xs sm:text-sm font-medium transition">
+                <span>Ver todos los productos ({{ total_products_count }})</span>
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
             </a>
         </div>
         {% endif %}
-    </div>
+        {% else %}
+        <div class="bg-white border border-[#E5E3DC] rounded-[24px] text-center py-16 px-4 space-y-3">
+            <div class="w-12 h-12 rounded-full bg-[#F3F1EC] text-[#18181B] flex items-center justify-center mx-auto">
+                <i class="fa-solid fa-magnifying-glass text-base"></i>
+            </div>
+            <div>
+                <p class="font-editorial text-2xl font-semibold text-[#18181B]">No encontramos piezas con ese filtro</p>
+                <p class="text-xs text-[#6B6B6B] mt-1">Prueba ajustando el presupuesto o limpiando los filtros activos.</p>
+            </div>
+            <a href="{% url 'catalog:index' %}" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-[#FAF9F6] text-xs font-medium transition">
+                <span>Ver todos los productos</span>
+            </a>
+        </div>
+        {% endif %}
+    </section>
 
     <!-- =================================================================== -->
-    <!-- 4. SECCIÓN DE RESEÑAS DE USUARIOS REGISTRADOS                       -->
+    <!-- 6. BARRA DE BENEFICIOS EDITORIAL                                    -->
     <!-- =================================================================== -->
-    <div class="bg-white rounded-[22px] sm:rounded-[32px] p-3.5 sm:p-6 shadow-xs border border-zinc-200/60 mt-4 sm:mt-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <section>
+        <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#18181B] tracking-tight mb-5">
+            La experiencia {{ store_settings.store_name }}
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-[#E5E3DC] rounded-[20px] p-5 flex flex-col justify-between gap-3">
+                <i class="fa-solid fa-truck-fast text-lg text-[#9A5B25]"></i>
+                <div>
+                    <h4 class="text-sm font-semibold text-[#18181B]">Envíos nacionales</h4>
+                    <p class="text-xs text-[#6B6B6B] mt-0.5">Despachos seguros por MRW y Zoom.</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-[#E5E3DC] rounded-[20px] p-5 flex flex-col justify-between gap-3">
+                <i class="fa-solid fa-boxes-stacked text-lg text-[#9A5B25]"></i>
+                <div>
+                    <h4 class="text-sm font-semibold text-[#18181B]">Mayoreo automático</h4>
+                    <p class="text-xs text-[#6B6B6B] mt-0.5">Desde {{ store_settings.global_wholesale_min_units }} unidades por pedido.</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-[#E5E3DC] rounded-[20px] p-5 flex flex-col justify-between gap-3">
+                <i class="fa-solid fa-credit-card text-lg text-[#9A5B25]"></i>
+                <div>
+                    <h4 class="text-sm font-semibold text-[#18181B]">Pago seguro</h4>
+                    <p class="text-xs text-[#6B6B6B] mt-0.5">Pago Móvil, Divisas y Zinli.</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-[#E5E3DC] rounded-[20px] p-5 flex flex-col justify-between gap-3">
+                <i class="fa-solid fa-headset text-lg text-[#9A5B25]"></i>
+                <div>
+                    <h4 class="text-sm font-semibold text-[#18181B]">Atención directa</h4>
+                    <p class="text-xs text-[#6B6B6B] mt-0.5">Asesoría personalizada por WhatsApp.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. SECCIÓN DE RESEÑAS DE USUARIOS REGISTRADOS                       -->
+    <!-- =================================================================== -->
+    <section id="homeReviewsSection" class="bg-white rounded-[24px] p-5 sm:p-7 border border-[#E5E3DC]">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-                <h3 class="text-base sm:text-xl font-extrabold text-[#141414] tracking-tight">Reseñas de Clientes · {{ store_settings.store_name }}</h3>
-                <p class="text-[11px] sm:text-xs text-zinc-400">Opiniones de usuarios con cuenta registrada sobre nuestras prendas y conjuntos</p>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A5B25] block mb-0.5">Comunidad</span>
+                <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#18181B] tracking-tight">Reseñas de Clientes</h3>
+                <p class="text-xs text-[#6B6B6B]">Opiniones verificadas de usuarios con cuenta registrada</p>
             </div>
             <a href="{% url 'catalog:customer_account' %}"
-               class="px-3.5 sm:px-4 py-2 rounded-full bg-[#2B2B2B] hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
-                <i class="fa-regular fa-star text-amber-400"></i>
+               class="px-5 py-2.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-[#FAF9F6] text-xs font-medium transition inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-star text-[#E5C185]"></i>
                 <span>Agregar mi Reseña</span>
             </a>
         </div>
 
-        <div id="homeRecentReviewsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div id="homeRecentReviewsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {% for rev in recent_reviews|slice:":6" %}
             <div onclick="openProductDetailModal({{ rev.product.id }}, 'reviews')"
-                 class="{% cycle 'bg-[#333333] text-white' 'bg-[#F6F6F6] text-[#141414]' %} rounded-[24px] p-4 flex gap-3.5 items-start cursor-pointer hover:-translate-y-1 transition">
+                 class="bg-[#FAF9F6] hover:bg-[#F3F1EC] border border-[#E5E3DC] rounded-2xl p-4 flex gap-3.5 items-start cursor-pointer transition">
                 <img src="{{ rev.product.image_url }}" alt="{{ rev.product.name }}"
-                     class="w-16 h-20 object-cover rounded-2xl shrink-0">
+                     class="w-16 h-16 object-contain bg-white rounded-xl border border-[#E5E3DC] p-1 shrink-0">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="text-xs font-extrabold truncate flex items-center gap-1">
+                        <span class="text-xs font-semibold text-[#18181B] truncate flex items-center gap-1">
                             {{ rev.author_name }}
-                            <i class="fa-solid fa-circle-check text-[10px] text-emerald-500" title="Cuenta registrada"></i>
+                            <i class="fa-solid fa-circle-check text-[10px] text-[#9A5B25]" title="Cuenta registrada"></i>
                         </span>
-                        <span class="text-amber-400 text-xs shrink-0">{% for i in "12345" %}{% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                        <span class="text-[#9A5B25] text-xs shrink-0">{% for i in "12345" %}{% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
                     </div>
-                    <p class="text-[11px] opacity-75 truncate mt-0.5">{{ rev.product.name }} · Talla {{ rev.size_purchased }} ({{ rev.fit_feedback }})</p>
-                    <p class="text-xs mt-1.5 line-clamp-2 leading-relaxed opacity-90">"{{ rev.comment }}"</p>
+                    <p class="text-[11px] text-[#6B6B6B] truncate mt-0.5">{{ rev.product.name }}</p>
+                    <p class="text-xs text-[#18181B]/80 mt-1.5 line-clamp-2 leading-relaxed">"{{ rev.comment }}"</p>
                 </div>
             </div>
+            {% empty %}
+            <p class="text-xs text-[#6B6B6B] col-span-full py-4 text-center">Aún no hay reseñas publicadas. ¡Sé el primero en opinar!</p>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
 </div>
 
 <!-- ======================================================================= -->
-<!-- 5. MODAL DE PRENDA 360° + TALLAS, COLORES Y RESEÑAS EN ESPAÑOL          -->
+<!-- 8. MODAL DE VISTA RÁPIDA / DETALLE DE PRODUCTO                          -->
 <!-- ======================================================================= -->
-<div id="productDetailModal" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-[32px] max-w-4xl w-full overflow-hidden shadow-2xl border border-zinc-100 my-auto max-h-[94vh] flex flex-col">
-        
-        <!-- Cabecera del Modal en Español -->
-        <div class="px-6 pt-5 pb-3 flex items-center justify-between bg-white sticky top-0 z-10 border-b border-zinc-100">
+<div id="productDetailModal"
+     onclick="if (event.target === this) closeProductDetailModal()"
+     role="dialog" aria-modal="true" aria-labelledby="modalProductName"
+     class="fixed inset-0 bg-[#18181B]/50 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div style="overscroll-behavior: contain;" class="bg-[#FAF9F6] rounded-[24px] sm:rounded-[28px] max-w-4xl w-full overflow-hidden shadow-2xl border border-[#E5E3DC] my-auto max-h-[92dvh] flex flex-col">
+
+        <!-- Cabecera Editorial -->
+        <div class="px-5 sm:px-7 py-3.5 flex items-center justify-between bg-white sticky top-0 z-10 border-b border-[#E5E3DC]">
             <button type="button" onclick="closeProductDetailModal()"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-black transition">
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-[#18181B] hover:text-[#9A5B25] transition">
                 <i class="fa-solid fa-chevron-left text-[10px]"></i>
                 <span>Volver</span>
             </button>
-            <span id="modalProductSku" class="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">REF</span>
-            <button type="button" onclick="cycleNextProductInModal()"
-                    class="text-xs font-bold text-[#141414] hover:underline flex items-center gap-1">
-                <span>Siguiente Prenda</span>
-                <i class="fa-solid fa-rotate text-[10px]"></i>
-            </button>
+            <span id="modalProductSku" class="text-[11px] font-semibold text-[#6B6B6B] uppercase tracking-[0.16em]">REF</span>
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="cycleNextProductInModal()"
+                        class="text-xs font-medium text-[#18181B] hover:text-[#9A5B25] inline-flex items-center gap-1">
+                    <span class="hidden sm:inline">Siguiente</span>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+                <button type="button" onclick="closeProductDetailModal()" aria-label="Cerrar modal"
+                        class="w-7 h-7 rounded-full bg-[#F3F1EC] hover:bg-[#18181B] hover:text-white text-[#18181B] flex items-center justify-center text-sm font-semibold transition">
+                    &times;
+                </button>
+            </div>
         </div>
 
         <!-- Cuerpo del Modal -->
-        <div class="px-6 py-5 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            
-            <!-- Columna Izquierda: Vitrina con Órbita 360° y Miniaturas -->
-            <div class="md:col-span-6 flex flex-col items-center">
-                <div class="w-full flex items-center justify-between mb-2">
-                    <h2 class="text-2xl font-extrabold text-[#141414] tracking-tight">Detalle de Prenda</h2>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="switchModalTab('reviews')"
-                                class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[#141414] text-[11px] font-extrabold flex items-center gap-1">
-                            <span class="text-amber-500">★</span>
-                            <span id="modalAvgRatingBadge">5.0</span>
-                        </button>
-                        <span id="modalImmediateBadge" class="px-3 py-1 rounded-full bg-[#F3F3F3] text-[#141414] text-[11px] font-bold">
-                            ⚡ Disponible
-                        </span>
-                    </div>
+        <div class="px-5 sm:px-7 py-5 sm:py-6 overflow-y-auto custom-scrollbar grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+            <!-- Columna Izquierda -->
+            <div class="md:col-span-6 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="modalImmediateBadge" class="text-[11px] font-semibold text-[#9A5B25]">
+                        Disponible
+                    </span>
+                    <button type="button" onclick="switchModalTab('reviews')"
+                            class="px-2.5 py-1 rounded-full bg-white border border-[#E5E3DC] hover:border-[#18181B] text-[#18181B] text-[11px] font-semibold inline-flex items-center gap-1 transition">
+                        <span class="text-[#9A5B25]">★</span>
+                        <span id="modalAvgRatingBadge" class="tabular-nums">5.0</span>
+                    </button>
                 </div>
 
-                <!-- Escenario Principal de la Prenda con Anillo 360° debajo -->
-                <div class="relative w-full rounded-[26px] bg-[#F6F6F6] p-4 flex flex-col items-center justify-center">
+                <div class="relative w-full rounded-[20px] bg-white border border-[#E5E3DC] p-6 sm:p-8 flex items-center justify-center aspect-[4/3] overflow-clip">
                     <img id="modalProductImg" src="" alt=""
-                         class="w-full h-[290px] sm:h-[320px] object-cover rounded-2xl shadow-sm">
-
-                    <!-- Indicador lateral de puntos -->
-                    <div class="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-300"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-300"></span>
-                        <span class="w-4 h-4 rounded-full border border-zinc-800 flex items-center justify-center">
-                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-900"></span>
-                        </span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-300"></span>
-                    </div>
-
-                    <!-- Anillo Orbital Curvo con botón "< >" -->
-                    <div class="w-4/5 h-5 border-b-2 border-zinc-400 rounded-b-[100%] relative mt-1 flex items-center justify-center">
-                        <button type="button" onclick="cycleNextProductInModal()"
-                                title="Cambiar vista / siguiente prenda"
-                                class="absolute -bottom-3 w-7 h-7 rounded-full bg-[#333333] text-white text-[10px] flex items-center justify-center shadow">
-                            <i class="fa-solid fa-arrows-left-right"></i>
-                        </button>
-                    </div>
+                         class="w-full h-full object-contain mix-blend-multiply transition duration-300">
                 </div>
 
-                <!-- Tira de Miniaturas con Scroll Lateral -->
-                <div id="modalThumbsRow" class="flex items-center gap-2.5 w-full mt-5 overflow-x-auto no-scrollbar py-1"></div>
+                <div id="modalThumbsRow" class="flex items-center gap-2.5 w-full mt-4 overflow-x-auto no-scrollbar py-1 px-0.5"></div>
             </div>
 
-            <!-- Columna Derecha: Info, Tallas Tipográficas, Colores, Precios Mayor/Detal y Pestaña Reseñas -->
+            <!-- Columna Derecha -->
             <div class="md:col-span-6 flex flex-col justify-between">
                 <div>
-                    <span id="modalProductCategory" class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">CATEGORÍA</span>
-                    <h3 id="modalProductName" class="text-xl sm:text-2xl font-extrabold text-[#141414] mt-0.5 leading-tight">Nombre de Prenda</h3>
+                    <span id="modalProductCategory" class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B6B6B]">CATEGORÍA</span>
+                    <h3 id="modalProductName" class="font-editorial text-2xl sm:text-3xl font-semibold text-[#18181B] mt-1 leading-tight">Nombre del Producto</h3>
 
                     <!-- Tarjetas de Precio Detal vs Precio al Mayor -->
                     <div class="mt-4 grid grid-cols-2 gap-3">
-                        <div class="p-3.5 rounded-2xl bg-[#F6F6F6] border border-zinc-200/70">
-                            <span class="text-[10px] font-bold uppercase text-zinc-400 block">Precio al Detal</span>
-                            <span id="modalPriceRetailUsd" class="text-xl font-extrabold text-[#141414] block mt-0.5">$0.00 USD</span>
-                            <span id="modalPriceRetailBs" class="text-[11px] text-zinc-400 font-medium">Bs. 0.00</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-[#333333] text-white relative overflow-hidden">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase text-zinc-300">Precio al Mayor</span>
-                                <span id="modalDiscountBadge" class="px-2 py-0.5 rounded-full bg-white text-[#141414] text-[10px] font-extrabold">-30%</span>
+                        <div class="p-4 rounded-2xl bg-white border border-[#E5E3DC]">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-[#6B6B6B]">Precio al Detal</span>
+                                <span id="modalDiscountBadge" class="hidden px-2 py-0.5 rounded-full bg-[#9A5B25] text-white text-[10px] font-semibold tabular-nums"></span>
                             </div>
-                            <span id="modalPriceWholesaleUsd" class="text-xl font-extrabold text-white block mt-0.5">$0.00 USD</span>
-                            <span id="modalWholesaleRule" class="text-[10px] text-zinc-300 block">Desde 4 uds o 6 surtidas</span>
+                            <span id="modalPriceRetailUsd" class="text-lg sm:text-xl font-bold text-[#18181B] block mt-1 tabular-nums">$0.00 USD</span>
+                            <span id="modalPriceRetailBs" class="text-[11px] text-[#6B6B6B] font-medium tabular-nums">Bs. 0.00</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#18181B] text-[#FAF9F6] relative overflow-hidden">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#D4D1C7] block">Precio al Mayor</span>
+                            <span id="modalPriceWholesaleUsd" class="text-lg sm:text-xl font-bold text-white block mt-1 tabular-nums">$0.00 USD</span>
+                            <span id="modalWholesaleRule" class="text-[11px] text-[#D4D1C7] block mt-0.5">Desde 4 uds o 6 en carrito</span>
                         </div>
                     </div>
 
-                    <!-- FILA DE TALLAS Y COLORES -->
-                    <div class="mt-4 py-3.5 px-4 rounded-2xl bg-[#FAFAFA] border border-zinc-200/70 flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <div id="modalSizesContainer" class="flex items-center gap-1"></div>
-                            <p class="text-[11px] text-zinc-400 font-medium mt-1 pl-1">
-                                Guía de Tallas · Talla: <strong id="modalSelectedSizeName" class="text-[#141414]">M</strong>
-                            </p>
-                        </div>
-
-                        <div class="text-right">
-                            <div id="modalColorsContainer" class="flex items-center justify-end gap-2.5"></div>
-                            <p class="text-[11px] text-zinc-400 font-medium mt-1.5">
-                                Colores · <strong id="modalSelectedColorName" class="text-[#141414]">Negro</strong>
-                            </p>
-                        </div>
+                    <!-- Info Tech / Garantía -->
+                    <div class="mt-4 py-2.5 px-4 rounded-xl bg-white border border-[#E5E3DC] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#18181B] font-medium">
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-[#9A5B25]"></i> Garantía oficial</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-[#9A5B25]"></i> Envíos nacionales</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-bolt text-[#9A5B25]"></i> Entrega inmediata</span>
+                    </div>
+                    <div class="hidden">
+                        <div id="modalSizesContainer"></div>
+                        <strong id="modalSelectedSizeName">Única</strong>
+                        <div id="modalColorsContainer"></div>
+                        <strong id="modalSelectedColorName">Estándar</strong>
                     </div>
 
                     <!-- Selector de Cantidad + Botón Rápido Mayorista -->
-                    <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 px-1">
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <span class="text-xs font-bold text-zinc-500">Unidades:</span>
-                            <div class="inline-flex items-center bg-[#F3F3F3] rounded-full p-1">
+                            <span class="text-xs font-medium text-[#6B6B6B]">Unidades:</span>
+                            <div class="inline-flex items-center bg-white border border-[#E5E3DC] rounded-full p-1">
                                 <button type="button" onclick="adjustModalQty(-1)"
-                                        class="w-7 h-7 rounded-full bg-white text-[#141414] font-bold text-sm shadow-2xs hover:bg-[#2B2B2B] hover:text-white transition">&minus;</button>
-                                <span id="modalQtyValue" class="w-9 text-center font-extrabold text-sm text-[#141414]">1</span>
+                                        class="w-7 h-7 rounded-full bg-[#FAF9F6] text-[#18181B] font-semibold text-sm hover:bg-[#18181B] hover:text-white transition">&minus;</button>
+                                <span id="modalQtyValue" class="w-9 text-center font-semibold text-sm text-[#18181B] tabular-nums">1</span>
                                 <button type="button" onclick="adjustModalQty(1)"
-                                        class="w-7 h-7 rounded-full bg-white text-[#141414] font-bold text-sm shadow-2xs hover:bg-[#2B2B2B] hover:text-white transition">&#43;</button>
+                                        class="w-7 h-7 rounded-full bg-[#FAF9F6] text-[#18181B] font-semibold text-sm hover:bg-[#18181B] hover:text-white transition">&#43;</button>
                             </div>
                         </div>
 
                         <button type="button" id="btnSetWholesaleQty" onclick="setModalWholesaleQty()"
-                                class="text-xs font-bold text-[#141414] bg-[#F3F3F3] hover:bg-[#2B2B2B] hover:text-white px-3.5 py-2 rounded-full transition">
+                                class="text-xs font-medium text-[#18181B] bg-white border border-[#E5E3DC] hover:bg-[#18181B] hover:text-[#FAF9F6] px-4 py-2 rounded-full transition">
                             ⚡ Aplicar mínimo al mayor
                         </button>
                     </div>
-                    <p id="modalLivePriceStatus" class="text-[11px] text-zinc-500 mt-1 px-1">Se aplicará tarifa Detal</p>
+                    <p id="modalLivePriceStatus" class="text-[11px] text-[#6B6B6B] mt-1.5">Se aplicará tarifa Detal</p>
 
-                    <!-- PESTAÑAS EN ESPAÑOL: Mayoreo | Descripción | Reseñas -->
+                    <!-- PESTAÑAS -->
                     <div class="mt-4">
-                        <div class="grid grid-cols-3 border-b border-zinc-200 text-xs font-bold text-center">
+                        <div class="grid grid-cols-3 border-b border-[#E5E3DC] text-xs font-semibold text-center">
                             <button type="button" onclick="switchModalTab('closet')" id="mTabBtn-closet"
-                                    class="py-2.5 border-b-2 border-transparent text-zinc-400 hover:text-black">
+                                    class="py-2.5 border-b-2 border-transparent text-[#6B6B6B] hover:text-[#18181B]">
                                 Mayoreo y Envíos
                             </button>
                             <button type="button" onclick="switchModalTab('about')" id="mTabBtn-about"
-                                    class="py-2.5 border-b-2 border-[#141414] text-[#141414]">
+                                    class="py-2.5 border-b-2 border-[#18181B] text-[#18181B]">
                                 Descripción
                             </button>
                             <button type="button" onclick="switchModalTab('reviews')" id="mTabBtn-reviews"
-                                    class="py-2.5 border-b-2 border-transparent text-zinc-400 hover:text-black">
+                                    class="py-2.5 border-b-2 border-transparent text-[#6B6B6B] hover:text-[#18181B]">
                                 Reseñas (<span id="modalReviewsCountTab">0</span>)
                             </button>
                         </div>
 
-                        <div class="py-3 text-xs text-zinc-500 leading-relaxed">
-                            <!-- Panel 1: Mayoreo & Envíos -->
+                        <div class="py-3 text-xs text-[#6B6B6B] leading-relaxed">
                             <div id="mTabPanel-closet" class="hidden space-y-1.5">
-                                <p>• <strong>Precio al Mayor:</strong> Se activa automáticamente al llevar el mínimo del modelo o al sumar <strong>{{ store_settings.global_wholesale_min_units }} prendas surtidas</strong> en tu bolsa.</p>
-                                <p>• <strong>Envíos:</strong> Despachos nacionales por MRW y Zoom, entrega a domicilio y retiro personal.</p>
+                                <p>• <strong class="text-[#18181B]">Precio al Mayor:</strong> Se activa automáticamente al llevar el mínimo del producto o al sumar <strong class="text-[#18181B]">{{ store_settings.global_wholesale_min_units }} unidades</strong> en tu carrito.</p>
+                                <p>• <strong class="text-[#18181B]">Envíos:</strong> Despachos nacionales por MRW y Zoom, entrega a domicilio y retiro personal.</p>
                             </div>
 
-                            <!-- Panel 2: Descripción -->
                             <div id="mTabPanel-about">
-                                <p id="modalProductDesc"></p>
+                                <p id="modalProductDesc" class="text-[#18181B]/85"></p>
                             </div>
 
-                            <!-- Panel 3: Reseñas (Solo cuentas registradas pueden comentar) -->
                             <div id="mTabPanel-reviews" class="hidden space-y-3">
                                 <div id="modalReviewsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
 
-                                <!-- Aviso para visitantes sin cuenta iniciada -->
-                                <div id="modalReviewAuthRequired" class="bg-[#F6F6F6] rounded-2xl p-3.5 text-center border border-zinc-200/80 space-y-2">
-                                    <p class="text-[11px] font-bold text-[#141414]">
-                                        <i class="fa-solid fa-lock mr-1 text-zinc-600"></i> Solo usuarios con cuenta registrada pueden comentar esta prenda
+                                <div id="modalReviewAuthRequired" class="bg-white rounded-2xl p-3.5 text-center border border-[#E5E3DC] space-y-2">
+                                    <p class="text-[11px] font-semibold text-[#18181B]">
+                                        <i class="fa-solid fa-lock mr-1 text-[#9A5B25]"></i> Solo usuarios con cuenta registrada pueden comentar este producto
                                     </p>
                                     <div class="flex items-center justify-center gap-2">
                                         <a href="{% url 'catalog:customer_login' %}"
-                                           class="px-3.5 py-1.5 rounded-full bg-[#2B2B2B] text-white font-bold text-[11px]">
+                                           class="px-3.5 py-1.5 rounded-full bg-[#18181B] text-white font-semibold text-[11px]">
                                             Iniciar Sesión
                                         </a>
                                         <a href="{% url 'catalog:customer_register' %}"
-                                           class="px-3.5 py-1.5 rounded-full bg-white border border-zinc-300 text-[#141414] font-bold text-[11px]">
+                                           class="px-3.5 py-1.5 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] text-[#18181B] font-semibold text-[11px]">
                                             Crear Cuenta
                                         </a>
                                     </div>
                                 </div>
 
-                                <!-- Formulario simple para comentar la prenda (solo estrellas y comentario) -->
-                                <form id="modalReviewForm" onsubmit="submitModalProductReview(event)" class="hidden bg-[#F6F6F6] rounded-2xl p-4 space-y-3 border border-zinc-200/80">
+                                <form id="modalReviewForm" onsubmit="submitModalProductReview(event)" class="hidden bg-white rounded-2xl p-4 space-y-3 border border-[#E5E3DC]">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <span class="text-xs font-extrabold text-[#141414] flex items-center gap-1.5">
-                                            <i class="fa-solid fa-circle-check text-emerald-600 text-[11px]"></i>
-                                            <span id="modalRevLoggedUser" class="text-[#141414]">Usuario</span>
+                                        <span class="text-xs font-semibold text-[#18181B] flex items-center gap-1.5">
+                                            <i class="fa-solid fa-circle-check text-emerald-700 text-[11px]"></i>
+                                            <span id="modalRevLoggedUser" class="text-[#18181B]">Usuario</span>
                                         </span>
                                         <div class="flex items-center gap-1" id="modalStarsPicker">
-                                            <button type="button" onclick="setModalReviewStars(1)" class="text-base text-amber-400 hover:scale-110 transition">★</button>
-                                            <button type="button" onclick="setModalReviewStars(2)" class="text-base text-amber-400 hover:scale-110 transition">★</button>
-                                            <button type="button" onclick="setModalReviewStars(3)" class="text-base text-amber-400 hover:scale-110 transition">★</button>
-                                            <button type="button" onclick="setModalReviewStars(4)" class="text-base text-amber-400 hover:scale-110 transition">★</button>
-                                            <button type="button" onclick="setModalReviewStars(5)" class="text-base text-amber-400 hover:scale-110 transition">★</button>
+                                            <button type="button" onclick="setModalReviewStars(1)" class="text-base text-[#9A5B25] hover:scale-110 transition">★</button>
+                                            <button type="button" onclick="setModalReviewStars(2)" class="text-base text-[#9A5B25] hover:scale-110 transition">★</button>
+                                            <button type="button" onclick="setModalReviewStars(3)" class="text-base text-[#9A5B25] hover:scale-110 transition">★</button>
+                                            <button type="button" onclick="setModalReviewStars(4)" class="text-base text-[#9A5B25] hover:scale-110 transition">★</button>
+                                            <button type="button" onclick="setModalReviewStars(5)" class="text-base text-[#9A5B25] hover:scale-110 transition">★</button>
                                         </div>
                                     </div>
                                     <input type="hidden" id="modalRevRating" value="5">
 
                                     <textarea id="modalRevComment" rows="2" required
-                                              placeholder="Escribe tu comentario sobre esta prenda..."
-                                              class="w-full px-3.5 py-2.5 text-xs bg-white border border-zinc-200 rounded-xl text-[#141414] focus:outline-none focus:border-[#2B2B2B] resize-none"></textarea>
+                                              placeholder="Escribe tu opinión sobre este equipo..."
+                                              class="w-full px-3.5 py-2.5 text-xs bg-[#FAF9F6] border border-[#E5E3DC] rounded-xl text-[#18181B] focus:outline-none focus:border-[#18181B] resize-none"></textarea>
 
                                     <button type="submit" id="btnSubmitModalRev"
-                                            class="w-full py-2.5 rounded-xl bg-[#2B2B2B] hover:bg-black text-white font-bold text-xs transition shadow-2xs">
+                                            class="w-full py-2.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-white font-semibold text-xs transition">
                                         Publicar Comentario
                                     </button>
                                 </form>
@@ -765,24 +974,24 @@
                     </div>
                 </div>
 
-                <!-- BOTONES PÍLDORA INFERIORES EN ESPAÑOL -->
-                <div class="mt-3 pt-3 border-t border-zinc-100 grid grid-cols-2 gap-3">
+                <!-- BOTONES INFERIORES -->
+                <div class="mt-4 pt-4 border-t border-[#E5E3DC] grid grid-cols-2 gap-3">
                     <button type="button" onclick="addFromModalToCart(false)"
-                            class="py-3.5 px-5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 text-[#141414] font-bold text-xs sm:text-sm transition shadow-2xs">
-                        Agregar a la Bolsa
+                            class="py-3 px-5 rounded-full bg-white border border-[#E5E3DC] hover:border-[#18181B] active:scale-[0.98] text-[#18181B] font-medium text-xs sm:text-sm transition">
+                        Agregar al Carrito
                     </button>
                     <button type="button" onclick="addFromModalToCart(true)"
-                            class="py-3.5 px-5 rounded-full bg-[#333333] hover:bg-black text-white font-bold text-xs sm:text-sm transition shadow-md">
+                            class="py-3 px-5 rounded-full bg-[#18181B] hover:bg-[#27272A] active:scale-[0.98] text-[#FAF9F6] font-medium text-xs sm:text-sm transition">
                         Comprar Ahora
                     </button>
                 </div>
 
-                <!-- Enlace directo WhatsApp al dueño -->
-                <div class="mt-2.5 text-center">
+                <!-- Enlace directo WhatsApp -->
+                <div class="mt-3 text-center">
                     <a id="modalWhatsappDirectBtn" href="#" target="_blank"
-                       class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500 hover:text-[#141414]">
-                        <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
-                        <span>Consultar esta prenda directamente con la tienda</span>
+                       class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6B6B6B] hover:text-[#18181B] transition">
+                        <i class="fa-brands fa-whatsapp text-emerald-700 text-sm"></i>
+                        <span>Consultar este equipo directamente con la tienda</span>
                     </a>
                 </div>
             </div>
@@ -795,15 +1004,129 @@
 {% block extra_scripts %}
 <script>
     window.CATALOG_PRODUCTS = {{ products_json|safe }};
+    let activeHeroProductId = {% if store_settings.promo_product %}{{ store_settings.promo_product.id }}{% elif products.0 %}{{ products.0.id }}{% else %}null{% endif %};
+    let activeHeroIndex = 0;
+
+    function switchHeroSlide(productId, dotIndex) {
+        const products = window.CATALOG_PRODUCTS || [];
+        const p = products.find(item => item.id === productId);
+        if (!p) return;
+
+        activeHeroProductId = p.id;
+        activeHeroIndex = dotIndex;
+        const sym = (window.STORE_CONFIG && window.STORE_CONFIG.currencySymbol) || '$';
+        const titleEl = document.getElementById('homePromoTitleText');
+        const priceEl = document.getElementById('homePromoPriceText');
+        const noteEl = document.getElementById('homePromoPriceNoteText');
+        const whEl = document.getElementById('homePromoWholesaleText');
+        const imgEl = document.getElementById('homePromoImg');
+        const badgeEl = document.getElementById('homePromoBadgeText');
+
+        if (titleEl) titleEl.textContent = p.name;
+        if (priceEl) {
+            const heroPrice = (Number(p.discount_percent) > 0 && p.effective_price_retail != null)
+                ? Number(p.effective_price_retail)
+                : Number(p.price_retail);
+            priceEl.textContent = `${sym}${heroPrice.toFixed(2)}`;
+        }
+        if (noteEl) noteEl.textContent = p.currency || 'Detal';
+        if (whEl) whEl.innerHTML = `Al Mayor: <strong class="text-[#9A5B25]">${sym}${Number(p.price_wholesale).toFixed(2)}</strong> (desde ${p.wholesale_min_qty} uds)`;
+        if (imgEl) {
+            imgEl.src = p.image_url;
+            imgEl.alt = p.name;
+        }
+        if (badgeEl) badgeEl.textContent = p.category || 'DESTACADO';
+
+        document.querySelectorAll('[data-hero-dot]').forEach((dot, idx) => {
+            dot.className = idx === dotIndex
+                ? 'h-1.5 w-8 rounded-full bg-[#18181B] transition-all'
+                : 'h-1.5 w-2 rounded-full bg-[#18181B]/25 hover:bg-[#18181B]/50 transition-all';
+        });
+    }
+
+    function stepHeroSlide(delta) {
+        const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
+        if (!dots.length) return;
+        const nextIdx = (activeHeroIndex + delta + dots.length) % dots.length;
+        dots[nextIdx].click();
+    }
+
+    function scrollCategoryCarousel(dir) {
+        const track = document.getElementById('homeCategoryCarouselTrack');
+        if (!track) return;
+        track.scrollBy({ left: dir * 320, behavior: 'smooth' });
+    }
+
+    function filterHomeCarousel(categoryName, btnEl) {
+        document.querySelectorAll('.carousel-cat-tab').forEach(tab => {
+            tab.className = 'carousel-cat-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white text-[#6B6B6B] hover:text-[#18181B] border border-[#E5E3DC] whitespace-nowrap transition';
+        });
+        if (btnEl) {
+            btnEl.className = 'carousel-cat-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-[#FAF9F6] border border-[#18181B] whitespace-nowrap transition';
+        }
+        const track = document.getElementById('homeCategoryCarouselTrack');
+        if (!track) return;
+        const products = window.CATALOG_PRODUCTS || [];
+        const filtered = categoryName === 'todas'
+            ? products.slice(0, 10)
+            : products.filter(p => (p.category || '').toLowerCase() === categoryName.toLowerCase()).slice(0, 10);
+
+        const sym = (window.STORE_CONFIG && window.STORE_CONFIG.currencySymbol) || '$';
+        track.innerHTML = filtered.map(p => {
+            const effPrice = (Number(p.discount_percent) > 0 && p.effective_price_retail != null)
+                ? Number(p.effective_price_retail)
+                : Number(p.price_retail);
+            const hasDiscount = Number(p.discount_percent) > 0;
+            const hasWholesale = Number(p.price_wholesale) < Number(p.price_retail);
+            return `
+            <article onclick="openProductDetailModal(${p.id})"
+                     class="nt-product-card w-[240px] sm:w-[270px] shrink-0 snap-start p-4 sm:p-5 flex flex-col justify-between cursor-pointer group relative">
+                <div>
+                    <div class="flex items-center justify-between gap-1.5 mb-3">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${hasDiscount ? `<span class="px-2 py-0.5 rounded-full bg-[#9A5B25] text-white text-[10px] font-semibold tabular-nums">-${p.discount_percent}%</span>` : ''}
+                            ${hasWholesale ? `<span class="px-2 py-0.5 rounded-full bg-[#F3F1EC] text-[#18181B] text-[10px] font-semibold">Mayor</span>` : ''}
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); openProductDetailModal(${p.id})"
+                                aria-label="Vista rápida" title="Vista rápida"
+                                class="w-7 h-7 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] text-[#18181B] opacity-80 group-hover:opacity-100 hover:bg-[#18181B] hover:text-white flex items-center justify-center transition">
+                            <i class="fa-regular fa-eye text-[11px]"></i>
+                        </button>
+                    </div>
+                    <div class="relative aspect-[4/3] rounded-xl bg-[#FAF9F6] flex items-center justify-center p-3 overflow-clip mb-3.5">
+                        <img src="${p.image_url}" alt="${p.name}" loading="lazy"
+                             class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition duration-500">
+                    </div>
+                    <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B6B6B] block">${p.category || 'Tecnología'}</span>
+                    <h3 class="font-semibold text-sm text-[#18181B] leading-snug line-clamp-2 mt-1 min-h-[2.5em]">${p.name}</h3>
+                </div>
+                <div class="pt-3 mt-3 border-t border-[#E5E3DC] flex items-end justify-between gap-2">
+                    <div class="min-w-0 tabular-nums">
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-base font-bold text-[#18181B]">${sym}${effPrice.toFixed(2)}</span>
+                            ${hasDiscount ? `<del class="text-[11px] text-[#8A8A8A]">${sym}${Number(p.price_retail).toFixed(2)}</del>` : ''}
+                        </div>
+                        <p class="text-[11px] text-[#9A5B25] font-medium truncate">
+                            Mayor ${sym}${Number(p.price_wholesale).toFixed(2)} (${p.wholesale_min_qty}+)
+                        </p>
+                    </div>
+                    <button type="button" onclick="quickAddProductToCart(event, ${p.id})"
+                            aria-label="Agregar al carrito"
+                            class="w-9 h-9 rounded-full bg-[#18181B] hover:bg-[#9A5B25] active:scale-95 text-[#FAF9F6] flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
+            </article>`;
+        }).join('');
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+    }
 
     function handlePromoBannerClick() {
         const customLink = "{{ store_settings.promo_button_link|escapejs }}";
-        const productId = {% if store_settings.promo_product %}{{ store_settings.promo_product.id }}{% elif products.0 %}{{ products.0.id }}{% else %}null{% endif %};
-
         if (customLink && customLink.trim()) {
             window.location.href = customLink.trim();
-        } else if (productId) {
-            openProductDetailModal(productId);
+        } else if (activeHeroProductId) {
+            openProductDetailModal(activeHeroProductId);
         }
     }
 
@@ -829,7 +1152,6 @@
         if (chevron) {
             chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
         }
-        // Si se abre en móvil, hacer scroll suave para que sea cómodo de ver
         if (!isHidden && window.innerWidth < 640) {
             body.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }

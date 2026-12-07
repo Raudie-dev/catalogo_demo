@@ -4,29 +4,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ store_settings.store_name }} | Catálogo de Ropa{% endblock %}</title>
-    <link rel="icon" type="image/png" href="{% static 'img/shibui_logo.png' %}">
+    <title>{% block title %}{{ store_settings.store_name }} | Tienda de Tecnología{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ store_logo_url }}">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts: DM Sans (Boutique Sans-Serif Uniforme) -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        serif: ['"DM Sans"', 'sans-serif'],
                     },
                     colors: {
-                        shibui: {
-                            dark: '#2B2B2B',
-                            charcoal: '#333333',
-                            black: '#141414',
-                            gray: '#F3F3F3',
-                            cardlight: '#F5F5F5',
-                            pink: '#E88D9E'
+                        editorial: {
+                            bg: '#FAF9F6',
+                            surface: '#FFFFFF',
+                            warm: '#F3F1EC',
+                            border: '#E5E3DC',
+                            ink: '#18181B',
+                            muted: '#6B6B6B',
+                            accent: '#9A5B25',
+                            accentSoft: '#FBF5EE',
+                        },
+                        brand: {
+                            primary: '#18181B',
+                            hover: '#27272A',
+                            soft: '#F3F1EC',
+                            tint: '#E5E3DC',
+                            dark: '#18181B',
+                            surface: '#FAF9F6'
+                        },
+                        lumina: {
+                            dark: '#18181B',
+                            charcoal: '#27272A',
+                            black: '#18181B',
+                            gray: '#F3F1EC',
+                            cardlight: '#FAF9F6',
+                            gold: '#9A5B25'
                         }
                     }
                 }
@@ -40,114 +59,156 @@
             overflow-x: hidden;
         }
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #EBEBEB;
-            color: #1A1A1A;
+            font-family: 'DM Sans', sans-serif;
+            background-color: #FAF9F6;
+            color: #18181B;
             width: 100%;
             max-width: 100%;
             overflow-x: hidden;
             position: relative;
         }
+        .font-editorial {
+            font-family: 'DM Sans', sans-serif;
+            letter-spacing: -0.025em;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        :focus-visible {
+            outline: 2px solid #18181B;
+            outline-offset: 2px;
+        }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Patrón de cuadrícula sutil para las tarjetas oscuras como en el diseño de inspiración */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(24, 24, 27, 0.04);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D4D1C7;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #A8A396;
+        }
+        .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #D4D1C7 transparent;
+        }
+
+        /* Hero y Banners Estilo Editorial Boutique */
+        .hero-marketplace-card {
+            background: linear-gradient(135deg, #F5F2EB 0%, #ECE7DD 55%, #E6E0D4 100%);
+            border: 1px solid #E5E3DC;
+        }
+        .promo-corporate-bg {
+            background-color: #F3F1EC;
+            border: 1px solid #E5E3DC;
+        }
         .dark-grid-surface {
-            background-color: #2D2D2D;
-            background-image: 
-                linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
-            background-size: 28px 28px;
+            background-color: #18181B;
         }
 
-        /* Tarjetas Bento */
-        .st-card-light {
-            background-color: #F6F6F6;
-            border-radius: 1.65rem;
-            border: 1px solid #EAEAEA;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .st-card-light:hover {
-            transform: translateY(-4px);
-            background-color: #FFFFFF;
-            box-shadow: 0 20px 35px -15px rgba(0,0,0,0.08);
-        }
-
-        .st-card-dark {
-            background-color: #333333;
-            color: #FFFFFF;
-            border-radius: 1.65rem;
-            border: 1px solid #404040;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .st-card-dark:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 22px 40px -15px rgba(0,0,0,0.28);
-        }
-
-        /* Círculos de Categorías */
-        .cat-circle-item {
+        /* Tarjetas de Categorías (Estilo Minimalista Editorial) */
+        .cat-tile-card {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 0.45rem;
-            min-width: 4.2rem;
-            cursor: pointer;
-        }
-        .cat-circle-icon {
-            width: 3.6rem;
-            height: 3.6rem;
-            border-radius: 9999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 0.35rem;
+            padding: 0.9rem 1.1rem;
+            border-radius: 1rem;
             background-color: #FFFFFF;
-            color: #2B2B2B;
-            border: 1.5px solid #E5E5E5;
-            transition: all 0.2s ease;
+            border: 1px solid #E5E3DC;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+            text-align: left;
+            min-width: 0;
+            position: relative;
         }
-        .cat-circle-item:hover .cat-circle-icon {
-            border-color: #2B2B2B;
-            transform: scale(1.05);
+        .cat-tile-card:hover {
+            transform: translateY(-2px);
+            border-color: #18181B;
+            box-shadow: 0 10px 24px -16px rgba(24, 24, 27, 0.22);
         }
-        .cat-circle-item.active .cat-circle-icon {
-            background-color: #2B2B2B;
-            color: #FFFFFF;
-            border-color: #2B2B2B;
-            box-shadow: 0 8px 18px rgba(43, 43, 43, 0.25);
+        .cat-tile-card:active {
+            transform: scale(0.98);
+        }
+        .cat-tile-card.active {
+            background: #18181B;
+            border-color: #18181B;
+            box-shadow: 0 12px 24px -14px rgba(24, 24, 27, 0.4);
+        }
+        .cat-tile-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #18181B;
+            letter-spacing: -0.01em;
+        }
+        .cat-tile-card.active .cat-tile-title {
+            color: #FAF9F6;
+        }
+        .cat-tile-meta {
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: #6B6B6B;
+        }
+        .cat-tile-card.active .cat-tile-meta {
+            color: #D4D1C7;
+        }
+        .cat-tile-badge {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            border-radius: 9999px;
+            background-color: #F3F1EC;
+            color: #18181B;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+        .cat-tile-card.active .cat-tile-badge {
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #FAF9F6;
         }
 
         @media (max-width: 640px) {
-            .st-card-light, .st-card-dark {
-                border-radius: 1.25rem;
-            }
-            .cat-circle-item {
-                min-width: 3.5rem;
-                gap: 0.3rem;
-            }
-            .cat-circle-icon {
-                width: 3.1rem;
-                height: 3.1rem;
-                font-size: 1rem;
+            .cat-tile-card {
+                padding: 0.8rem 0.9rem;
             }
         }
 
-        /* Tallas tipográficas (XS S M L XL) */
+        /* Tarjetas de Producto Estilo Editorial Boutique */
+        .nt-product-card {
+            background-color: #FFFFFF;
+            border-radius: 1.25rem;
+            border: 1px solid #E5E3DC;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+        }
+        .nt-product-card:hover {
+            transform: translateY(-3px);
+            border-color: #C7C3B8;
+            box-shadow: 0 20px 36px -20px rgba(24, 24, 27, 0.16);
+        }
+
+        /* Tallas / variantes tipográficas */
         .st-size-text-btn {
             padding: 0.25rem 0.45rem;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 600;
-            color: #7A7A7A;
+            color: #6B6B6B;
             transition: all 0.15s ease;
             position: relative;
         }
-        .st-size-text-btn:hover {
-            color: #141414;
-        }
+        .st-size-text-btn:hover { color: #18181B; }
         .st-size-text-btn.selected {
-            color: #141414;
-            font-weight: 800;
+            color: #18181B;
+            font-weight: 700;
         }
         .st-size-text-btn.selected::after {
             content: "";
@@ -155,12 +216,11 @@
             left: 0.4rem;
             right: 0.4rem;
             bottom: 0;
-            height: 2.5px;
-            background-color: #141414;
+            height: 2px;
+            background-color: #18181B;
             border-radius: 2px;
         }
 
-        /* Puntos de color en el modal */
         .st-color-dot {
             width: 1.5rem;
             height: 1.5rem;
@@ -169,138 +229,236 @@
             position: relative;
             transition: transform 0.15s ease;
         }
-        .st-color-dot.selected {
-            transform: scale(1.12);
-        }
+        .st-color-dot.selected { transform: scale(1.12); }
         .st-color-dot.selected::after {
             content: "";
             position: absolute;
             inset: -4px;
-            border: 2px solid #2B2B2B;
+            border: 2px solid #18181B;
             border-radius: 9999px;
+        }
+
+        /* Menú popover nativo de categorías */
+        #navCategoriesPopover {
+            position: fixed;
+            inset: auto;
+            margin: 0.5rem 0 0 0;
+            position-area: block-end span-inline-end;
+            position-try-fallbacks: flip-block, flip-inline;
+            height: auto;
+        }
+        @supports not (position-area: block-end) {
+            #navCategoriesPopover {
+                margin: 0;
+            }
+        }
+        [popover]:is(:popover-open, .\:popover-open) {
+            display: block;
+        }
+        @supports not selector(:popover-open) {
+            [popover]:not(.\:popover-open) {
+                display: none;
+            }
         }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased pb-24">
+<body class="min-h-screen flex flex-col justify-between antialiased pb-24 md:pb-10">
 
-    <!-- Cintillo Superior Discreto -->
-    <div class="bg-[#2B2B2B] text-white text-[10px] sm:text-[11px] py-1.5 sm:py-2 px-3 sm:px-4 text-center font-medium tracking-wide w-full overflow-hidden">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-1 sm:gap-2">
-            <span class="truncate max-w-[90vw] sm:max-w-none">{{ store_settings.announcement }}</span>
-            <span class="hidden sm:inline-block text-zinc-300 font-semibold">
-                · Tasa ref: Bs. {{ store_settings.bcv_rate|floatformat:2 }} / USD
+    <!-- Cintillo Superior Editorial -->
+    <div class="bg-[#18181B] text-[#FAF9F6] text-[10px] sm:text-[11px] py-1.5 px-3 sm:px-6 text-center font-medium tracking-[0.06em] w-full overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+            <span class="truncate max-w-[85vw] sm:max-w-none uppercase">{{ store_settings.announcement }}</span>
+            <span class="hidden sm:inline-block text-[#D4D1C7]">·</span>
+            <span class="hidden sm:inline-block text-[#E5C185] font-semibold tabular-nums">
+                Tasa ref: Bs. {{ store_settings.bcv_rate|floatformat:2 }} / USD
             </span>
         </div>
     </div>
 
-    <!-- CABECERA MINIMALISTA CON LOGO SHIBUI -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200/70 w-full overflow-hidden">
-        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+    <!-- CABECERA EDITORIAL COMPACTA + BARRA DE CATEGORÍAS INTEGRADA -->
+    <header class="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#E5E3DC] w-full">
+        <!-- Fila principal compacta -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
             
-            <!-- Marca + Logo SHIBUI -->
-            <a href="{% url 'catalog:index' %}" class="flex items-center gap-2 sm:gap-3 group min-w-0 flex-1">
-                <img src="{% static 'img/shibui_logo.png' %}"
+            <!-- Marca + Logo -->
+            <a href="{% url 'catalog:index' %}" class="flex items-center gap-2.5 group min-w-0 shrink-0" title="{{ store_settings.store_location }}{% if store_settings.store_address %} · {{ store_settings.store_address }}{% endif %}">
+                <img src="{{ store_logo_url }}"
+                     onerror="this.onerror=null;this.src='{% static 'img/lumina_logo.png' %}?v=3';"
                      alt="{{ store_settings.store_name }}"
-                     class="h-9 w-9 sm:h-12 sm:w-12 object-contain rounded-xl sm:rounded-2xl border border-zinc-200 bg-white p-0.5 shadow-2xs group-hover:scale-105 transition shrink-0">
-                <div class="min-w-0 flex-1">
-                    <span class="text-[#141414] text-base sm:text-xl font-extrabold tracking-tight block leading-none truncate">
-                        {{ store_settings.store_name }}
-                    </span>
-                    <span class="text-[10px] sm:text-[11px] text-zinc-500 font-medium flex items-center gap-1 mt-0.5 sm:mt-1 truncate" title="Dirección: {{ store_settings.store_address }}">
-                        <i class="fa-solid fa-location-dot text-zinc-800 text-[9px] shrink-0"></i>
-                        <span class="truncate max-w-[130px] sm:max-w-md">{{ store_settings.store_location }}{% if store_settings.store_address %} · {{ store_settings.store_address }}{% endif %}</span>
-                    </span>
-                </div>
+                     class="h-8 w-8 object-contain group-hover:scale-105 transition shrink-0 rounded-lg">
+                <span class="font-editorial text-[#18181B] text-xl sm:text-2xl font-semibold tracking-tight truncate">
+                    {{ store_settings.store_name }}
+                </span>
             </a>
 
-            <!-- Buscador Píldora Central (Oculto en móvil) -->
-            <form action="{% url 'catalog:index' %}" method="GET" class="flex-1 max-w-md mx-auto hidden sm:block">
+            <!-- Buscador Editorial Píldora -->
+            <form action="{% url 'catalog:index' %}" method="GET" class="flex-1 max-w-md hidden sm:block min-w-0">
                 {% if current_category and current_category != 'todas' %}
                 <input type="hidden" name="categoria" value="{{ current_category }}">
                 {% endif %}
                 <div class="relative flex items-center">
-                    <i class="fa-solid fa-magnifying-glass text-zinc-400 text-sm absolute left-4 pointer-events-none"></i>
+                    <i class="fa-solid fa-magnifying-glass text-[#6B6B6B] text-xs absolute left-4 pointer-events-none"></i>
                     <input type="text" name="q" value="{{ search_query|default:'' }}"
-                           placeholder="Buscar en {{ store_settings.store_name }} (Conjuntos, Vestidos, Blusas...)"
-                           class="w-full h-11 pl-10 pr-10 rounded-full bg-[#F3F3F3] border border-transparent focus:border-zinc-300 focus:bg-white text-sm text-[#141414] placeholder-zinc-400 focus:outline-none transition">
+                           placeholder="Buscar en el catálogo..."
+                           class="w-full h-9 pl-10 pr-9 rounded-full bg-white border border-[#E5E3DC] focus:border-[#18181B] text-xs sm:text-sm text-[#18181B] placeholder-[#8A8A8A] focus:outline-none transition">
                     {% if search_query %}
-                    <a href="{% url 'catalog:index' %}" class="absolute right-4 text-zinc-400 hover:text-black text-xs">
+                    <a href="{% url 'catalog:index' %}" class="absolute right-3 text-[#6B6B6B] hover:text-[#18181B] text-xs" title="Limpiar búsqueda">
                         <i class="fa-solid fa-xmark"></i>
                     </a>
-                    {% else %}
-                    <button type="submit" class="absolute right-4 text-zinc-400 hover:text-black">
-                        <i class="fa-solid fa-sliders text-xs"></i>
-                    </button>
                     {% endif %}
                 </div>
             </form>
 
-            <!-- Acciones Derecha: Mi Cuenta + WhatsApp + Bolsa -->
+            <!-- Acciones Limpias Derecha -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Botón Mi Cuenta -->
-                <a href="{% url 'catalog:customer_account' %}"
-                   class="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 rounded-full bg-[#F3F3F3] hover:bg-[#2B2B2B] text-[#2B2B2B] hover:text-white text-xs font-bold transition shadow-2xs"
-                   title="Mi Cuenta">
-                    <i class="fa-regular fa-user text-xs"></i>
-                    <span class="hidden sm:inline">Mi Cuenta</span>
-                </a>
-
                 <a href="https://wa.me/{{ store_settings.owner_phone|cut:'+'|cut:' ' }}?text=Hola%20{{ store_settings.store_name|urlencode }}%2C%20vengo%20del%20cat%C3%A1logo%20web."
                    target="_blank"
-                   class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F3F3F3] hover:bg-[#2B2B2B] text-[#2B2B2B] hover:text-white flex items-center justify-center transition shadow-2xs"
+                   class="w-9 h-9 rounded-full hover:bg-[#F3F1EC] text-[#18181B]/75 hover:text-[#18181B] flex items-center justify-center transition"
                    title="Consultar por WhatsApp">
-                    <i class="fa-brands fa-whatsapp text-sm sm:text-base"></i>
+                    <i class="fa-brands fa-whatsapp text-base"></i>
                 </a>
 
                 <button type="button" onclick="toggleCartDrawer(true)"
-                        class="relative inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-[#2B2B2B] hover:bg-black text-white text-xs font-bold transition shadow-sm">
-                    <i class="fa-solid fa-bag-shopping text-xs"></i>
-                    <span class="hidden md:inline">Bolsa</span>
+                        class="relative h-9 px-3 rounded-full bg-white border border-[#E5E3DC] hover:border-[#18181B] text-[#18181B] flex items-center gap-2 transition"
+                        title="Abrir Bolsa de Compras">
+                    <i class="fa-solid fa-bag-shopping text-sm"></i>
+                    <span class="hidden md:inline text-xs font-medium">Bolsa</span>
                     <span id="navCartBadge"
-                          class="px-1.5 py-0.5 rounded-full bg-white text-[#141414] text-[10px] font-extrabold leading-none">
+                          class="min-w-4 h-4 px-1 rounded-full bg-[#18181B] text-[#FAF9F6] text-[10px] font-semibold leading-none inline-flex items-center justify-center tabular-nums">
                         0
                     </span>
                 </button>
+
+                <a href="{% url 'catalog:customer_account' %}"
+                   class="w-9 h-9 rounded-full hover:bg-[#F3F1EC] text-[#18181B]/75 hover:text-[#18181B] flex items-center justify-center transition"
+                   title="Mi Cuenta">
+                    <i class="fa-regular fa-user text-sm"></i>
+                </a>
             </div>
         </div>
+
+        <!-- Barra de Categorías Superior Integrada -->
+        <nav aria-label="Categorías del catálogo" class="border-t border-[#E5E3DC]/80 bg-[#FFFFFF]/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar py-2 text-[12px] font-medium text-[#6B6B6B]">
+                <a href="{% url 'catalog:index' %}"
+                   {% if request.resolver_match.url_name == 'index' and not only_wholesale and not only_immediate and current_category == 'todas' %}aria-current="page" class="text-[#18181B] font-semibold whitespace-nowrap relative py-0.5 after:content-[''] after:absolute after:left-0 after:right-0 after:-bottom-2 after:h-[2px] after:bg-[#18181B]"{% else %}class="hover:text-[#18181B] whitespace-nowrap transition py-0.5"{% endif %}>
+                    Todo
+                </a>
+                {% for cat in categories %}
+                <a href="{% url 'catalog:index' %}?categoria={{ cat.slug }}#catalogGrid"
+                   {% if current_category == cat.slug %}aria-current="page" class="text-[#18181B] font-semibold whitespace-nowrap relative py-0.5 after:content-[''] after:absolute after:left-0 after:right-0 after:-bottom-2 after:h-[2px] after:bg-[#18181B]"{% else %}class="hover:text-[#18181B] whitespace-nowrap transition py-0.5"{% endif %}>
+                    {{ cat.name|title }}
+                </a>
+                {% endfor %}
+                <span class="h-3.5 w-px bg-[#E5E3DC] shrink-0"></span>
+                <a href="{% url 'catalog:index' %}?solo_mayor=1"
+                   {% if only_wholesale %}aria-current="page" class="text-[#9A5B25] font-semibold whitespace-nowrap relative py-0.5 after:content-[''] after:absolute after:left-0 after:right-0 after:-bottom-2 after:h-[2px] after:bg-[#9A5B25]"{% else %}class="text-[#9A5B25] hover:opacity-80 whitespace-nowrap transition py-0.5"{% endif %}>
+                    Al Mayor
+                </a>
+                <a href="{% url 'catalog:index' %}#homeReviewsSection" class="hover:text-[#18181B] whitespace-nowrap transition py-0.5">
+                    Reseñas
+                </a>
+            </div>
+        </nav>
     </header>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="flex-1">
+        {% if store_inactive %}
+        <div class="bg-[#FBF5EE] border-b border-[#E5E3DC] text-[#9A5B25] text-xs font-semibold py-2.5 px-4 text-center">
+            <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>
+            Esta tienda se encuentra temporalmente inactiva desde la configuración de T-Commerce.
+        </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 
+    <!-- PIE DE PÁGINA EDITORIAL -->
+    <footer class="bg-white border-t border-[#E5E3DC] mt-16 py-12 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start text-xs text-[#6B6B6B]">
+            <div class="md:col-span-5 space-y-2.5">
+                <p class="font-editorial text-2xl font-semibold text-[#18181B] tracking-tight">{{ store_settings.store_name }}</p>
+                {% if store_settings.store_subtitle %}
+                <p class="text-[#6B6B6B] max-w-sm leading-relaxed">{{ store_settings.store_subtitle }}</p>
+                {% endif %}
+                {% if store_settings.store_address %}
+                <p class="text-[#6B6B6B] pt-1"><i class="fa-solid fa-location-dot mr-1.5 text-[#9A5B25]"></i>{{ store_settings.store_address }}</p>
+                {% endif %}
+            </div>
+
+            <div class="md:col-span-3 space-y-2">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#18181B]">Contacto Directo</p>
+                {% if tcomm_config.telefonos or store_settings.owner_phone %}
+                <p><i class="fa-solid fa-phone mr-1.5 text-[#18181B]/60"></i>{{ tcomm_config.telefonos|default:store_settings.owner_phone }}</p>
+                {% endif %}
+                {% if tcomm_config.email_contacto %}
+                <p>
+                    <a href="mailto:{{ tcomm_config.email_contacto }}" class="hover:text-[#18181B] transition">
+                        <i class="fa-regular fa-envelope mr-1.5 text-[#18181B]/60"></i>{{ tcomm_config.email_contacto }}
+                    </a>
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="md:col-span-4 space-y-2.5 md:text-right">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#18181B]">Canales & Comunidad</p>
+                <div class="flex flex-wrap md:justify-end items-center gap-2">
+                    {% if tcomm_config.whatsapp or store_settings.owner_phone %}
+                    <a href="https://wa.me/{{ tcomm_config.whatsapp|default:store_settings.owner_phone|cut:'+'|cut:' ' }}" target="_blank"
+                       class="px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] text-[#18181B] font-medium hover:border-[#18181B] transition inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-emerald-700"></i> WhatsApp
+                    </a>
+                    {% endif %}
+                    {% if tcomm_config.instagram %}
+                    <a href="{% if 'http' in tcomm_config.instagram %}{{ tcomm_config.instagram }}{% else %}https://instagram.com/{{ tcomm_config.instagram|cut:'@' }}{% endif %}" target="_blank"
+                       class="px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] hover:border-[#18181B] text-[#18181B] font-medium transition inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-instagram"></i> {{ tcomm_config.instagram }}
+                    </a>
+                    {% endif %}
+                    {% if tcomm_config.facebook %}
+                    <a href="{% if 'http' in tcomm_config.facebook %}{{ tcomm_config.facebook }}{% else %}https://{{ tcomm_config.facebook }}{% endif %}" target="_blank"
+                       class="px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] hover:border-[#18181B] text-[#18181B] font-medium transition inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-facebook"></i> Facebook
+                    </a>
+                    {% endif %}
+                    {% if tcomm_config.x_twitter %}
+                    <a href="{% if 'http' in tcomm_config.x_twitter %}{{ tcomm_config.x_twitter }}{% else %}https://x.com/{{ tcomm_config.x_twitter|cut:'@' }}{% endif %}" target="_blank"
+                       class="px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] hover:border-[#18181B] text-[#18181B] font-medium transition inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-x-twitter"></i> {{ tcomm_config.x_twitter }}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </footer>
+
     <!-- =================================================================== -->
-    <!-- BARRA INFERIOR FLOTANTE (Inicio | Bolsa | Reseñas | Mi Cuenta)      -->
+    <!-- BARRA INFERIOR FLOTANTE MÓVIL                                       -->
     <!-- =================================================================== -->
-    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30">
-        <nav class="bg-[#F2F2F2]/95 backdrop-blur-md border border-white shadow-[0_12px_30px_rgba(0,0,0,0.15)] rounded-full px-3 py-2 flex items-center gap-3">
-            <!-- 1. Inicio / Catálogo -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 md:hidden">
+        <nav aria-label="Accesos rápidos móviles" class="bg-white/95 backdrop-blur-md border border-[#E5E3DC] shadow-[0_12px_30px_rgba(24,24,27,0.12)] rounded-full px-3 py-2 flex items-center gap-3">
             <a href="{% url 'catalog:index' %}"
-               class="w-11 h-11 rounded-full flex items-center justify-center transition {% if request.resolver_match.url_name == 'index' and not only_wholesale and not only_immediate %}bg-[#333333] text-white shadow-md{% else %}bg-white text-zinc-600 hover:text-black{% endif %}"
+               class="w-11 h-11 rounded-full flex items-center justify-center transition {% if request.resolver_match.url_name == 'index' and not only_wholesale and not only_immediate %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-[#FAF9F6] text-[#6B6B6B] hover:text-[#18181B]{% endif %}"
                title="Inicio Catálogo">
                 <i class="fa-solid fa-house text-sm"></i>
             </a>
 
-            <!-- 2. Bolsa de Compras -->
             <button type="button" onclick="toggleCartDrawer(true)"
-                    class="relative w-11 h-11 rounded-full bg-white text-zinc-700 hover:bg-[#333333] hover:text-white flex items-center justify-center transition shadow-2xs"
+                    class="relative w-11 h-11 rounded-full bg-[#FAF9F6] text-[#18181B] hover:bg-[#18181B] hover:text-white flex items-center justify-center transition"
                     title="Abrir Bolsa de Compras">
                 <i class="fa-solid fa-bag-shopping text-sm"></i>
-                <span id="dockCartBadge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#2B2B2B] text-white text-[9px] font-bold flex items-center justify-center">0</span>
+                <span id="dockCartBadge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18181B] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">0</span>
             </button>
 
-            <!-- 3. Reseñas de Prendas y Conjuntos -->
-            <a href="{% url 'catalog:customer_account' %}"
-               class="w-11 h-11 rounded-full bg-white text-zinc-700 hover:bg-[#333333] hover:text-white flex items-center justify-center transition shadow-2xs"
-               title="Reseñas de Ropa">
-                <i class="fa-regular fa-heart text-sm"></i>
+            <a href="{% url 'catalog:index' %}?solo_mayor=1"
+               class="w-11 h-11 rounded-full flex items-center justify-center transition {% if only_wholesale %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-[#FAF9F6] text-[#18181B] hover:bg-[#18181B] hover:text-white{% endif %}"
+               title="Precios al Mayor">
+                <i class="fa-solid fa-percent text-sm"></i>
             </a>
 
-            <!-- 4. Mi Cuenta -->
             <a href="{% url 'catalog:customer_account' %}"
-               class="w-11 h-11 rounded-full flex items-center justify-center transition shadow-2xs {% if request.resolver_match.url_name in 'customer_account,customer_login,customer_register' %}bg-[#333333] text-white{% else %}bg-white text-zinc-700 hover:bg-[#333333] hover:text-white{% endif %}"
+               class="w-11 h-11 rounded-full flex items-center justify-center transition {% if request.resolver_match.url_name in 'customer_account,customer_login,customer_register' %}bg-[#18181B] text-[#FAF9F6]{% else %}bg-[#FAF9F6] text-[#18181B] hover:bg-[#18181B] hover:text-white{% endif %}"
                title="Mi Cuenta">
                 <i class="fa-regular fa-user text-sm"></i>
             </a>
@@ -311,64 +469,64 @@
     <!-- PANEL LATERAL DE LA BOLSA DE COMPRAS                                -->
     <!-- =================================================================== -->
     <div id="cartDrawerBackdrop" onclick="toggleCartDrawer(false)"
-         class="fixed inset-0 bg-black/50 z-40 hidden transition-opacity"></div>
+         class="fixed inset-0 bg-[#18181B]/45 backdrop-blur-[2px] z-40 hidden transition-opacity"></div>
 
     <aside id="cartDrawer"
-           class="fixed top-0 right-0 h-full w-[92vw] sm:w-[26rem] bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between rounded-l-[28px] overflow-hidden">
+           style="overscroll-behavior: contain;"
+           class="fixed top-0 right-0 h-full w-[92dvw] sm:w-[26rem] bg-[#FAF9F6] z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between rounded-l-[24px] border-l border-[#E5E3DC] overflow-hidden">
         
-        <div class="p-6 pb-4 border-b border-zinc-100">
+        <div class="p-6 pb-4 border-b border-[#E5E3DC] bg-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-[#141414] font-extrabold text-xl tracking-tight">Tu Bolsa</h2>
-                    <p class="text-xs text-zinc-400">Precios al detal y al mayor automáticos</p>
+                    <h2 class="font-editorial text-[#18181B] font-semibold text-2xl tracking-tight">Tu Bolsa</h2>
+                    <p class="text-xs text-[#6B6B6B]">Precios al detal y al mayor automáticos</p>
                 </div>
                 <button type="button" onclick="toggleCartDrawer(false)"
-                        class="w-9 h-9 rounded-full bg-[#F3F3F3] flex items-center justify-center text-zinc-700 hover:bg-[#2B2B2B] hover:text-white text-lg font-bold transition">
+                        class="w-9 h-9 rounded-full bg-[#F3F1EC] flex items-center justify-center text-[#18181B] hover:bg-[#18181B] hover:text-white text-lg font-semibold transition">
                     &times;
                 </button>
             </div>
 
-            <!-- Barra de progreso interactiva para Mayoreo Surtido -->
-            <div id="wholesaleProgressBox" class="mt-4 bg-[#F6F6F6] border border-zinc-200/80 rounded-2xl p-3.5">
-                <div class="flex items-center justify-between text-xs font-bold text-[#141414] mb-2">
-                    <span id="wholesaleStatusText">Agrega {{ store_settings.global_wholesale_min_units }} prendas para precio AL MAYOR</span>
-                    <span id="wholesaleCountBadge" class="bg-[#2B2B2B] text-white px-2.5 py-0.5 rounded-full text-[10px]">0 / {{ store_settings.global_wholesale_min_units }}</span>
+            <!-- Barra de progreso interactiva para Mayoreo por Volumen -->
+            <div id="wholesaleProgressBox" class="mt-4 bg-[#FAF9F6] border border-[#E5E3DC] rounded-2xl p-3.5">
+                <div class="flex items-center justify-between gap-3 text-xs font-semibold text-[#18181B] mb-2">
+                    <span id="wholesaleStatusText" class="min-w-0 flex-1 leading-tight text-xs">Agrega {{ store_settings.global_wholesale_min_units }} productos para precio AL MAYOR</span>
+                    <span id="wholesaleCountBadge" class="shrink-0 whitespace-nowrap bg-[#18181B] text-[#FAF9F6] px-2.5 py-1 rounded-full text-[11px] font-semibold leading-none inline-flex items-center justify-center tabular-nums">0 / {{ store_settings.global_wholesale_min_units }}</span>
                 </div>
-                <div class="w-full h-2 bg-zinc-200 rounded-full overflow-hidden">
-                    <div id="wholesaleProgressBar" class="h-full bg-[#2B2B2B] transition-all duration-300" style="width: 0%"></div>
+                <div class="w-full h-1.5 bg-[#E5E3DC] rounded-full overflow-hidden">
+                    <div id="wholesaleProgressBar" class="h-full bg-[#9A5B25] transition-all duration-300" style="width: 0%"></div>
                 </div>
             </div>
         </div>
 
-        <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-6 py-3 divide-y divide-zinc-100"></div>
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-6 py-3 divide-y divide-[#E5E3DC] bg-[#FAF9F6]"></div>
 
-        <!-- Pie del Carrito con botones píldora -->
-        <div id="cartFooter" class="p-6 pt-4 border-t border-zinc-200 bg-[#FAFAFA]">
-            <div id="cartSavingsRow" class="hidden justify-between items-center text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-2xl mb-3">
-                <span><i class="fa-solid fa-bolt mr-1"></i> Descuento Mayorista Activo</span>
-                <span id="cartSavingsAmount">-$0.00 USD</span>
+        <!-- Pie del Carrito -->
+        <div id="cartFooter" class="p-6 pt-4 border-t border-[#E5E3DC] bg-white">
+            <div id="cartSavingsRow" class="hidden justify-between items-center text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl mb-3">
+                <span id="cartSavingsLabel"><i class="fa-solid fa-bolt mr-1"></i> Descuento Activo</span>
+                <span id="cartSavingsAmount" class="tabular-nums">-$0.00 USD</span>
             </div>
 
             <div class="flex justify-between items-baseline mb-1">
-                <span class="text-sm font-bold text-zinc-600">Total a Pagar</span>
-                <div class="text-right">
-                    <span id="cartTotalBs" class="text-xs text-zinc-400 mr-2">Bs. 0.00</span>
-                    <span id="cartTotalUsd" class="text-xl font-extrabold text-[#141414]">$0.00 USD</span>
+                <span class="text-sm font-medium text-[#6B6B6B]">Total a Pagar</span>
+                <div class="text-right tabular-nums">
+                    <span id="cartTotalBs" class="text-xs text-[#8A8A8A] mr-2">Bs. 0.00</span>
+                    <span id="cartTotalUsd" class="text-xl font-bold text-[#18181B]">$0.00 USD</span>
                 </div>
             </div>
-            <p class="text-[11px] text-zinc-400 mb-4 flex justify-between">
+            <p class="text-[11px] text-[#6B6B6B] mb-4 flex justify-between">
                 <span>Unidades en tu pedido:</span>
-                <strong id="cartTotalUnits" class="text-[#141414]">0 piezas</strong>
+                <strong id="cartTotalUnits" class="text-[#18181B] tabular-nums">0 piezas</strong>
             </p>
 
-            <!-- Botones dobles píldora -->
             <div class="grid grid-cols-5 gap-2.5">
                 <button type="button" onclick="clearCart()"
-                        class="col-span-2 py-3.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 text-[#141414] font-bold text-xs transition">
+                        class="col-span-2 py-3 rounded-full border border-[#E5E3DC] bg-[#FAF9F6] hover:bg-[#F3F1EC] text-[#18181B] font-semibold text-xs transition">
                     Vaciar
                 </button>
                 <button type="button" onclick="openCheckoutModal()"
-                        class="col-span-3 py-3.5 rounded-full bg-[#333333] hover:bg-black text-white font-bold text-xs tracking-wide transition shadow-md flex items-center justify-center gap-2">
+                        class="col-span-3 py-3 rounded-full bg-[#18181B] hover:bg-[#27272A] text-[#FAF9F6] font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2">
                     <span>Comprar Ahora</span>
                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                 </button>
@@ -379,78 +537,85 @@
     <!-- =================================================================== -->
     <!-- MODAL DE PEDIDO Y CONFIRMACIÓN                                      -->
     <!-- =================================================================== -->
-    <div id="checkoutModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-[28px] max-w-lg w-full overflow-hidden shadow-2xl border border-zinc-100 my-8">
+    <div id="checkoutModal" class="fixed inset-0 bg-[#18181B]/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-[24px] max-w-lg w-full overflow-hidden shadow-2xl border border-[#E5E3DC] my-8">
             
             <div id="checkoutStepForm">
-                <div class="bg-[#2B2B2B] text-white px-6 py-4 flex items-center justify-between">
+                <div class="bg-[#18181B] text-[#FAF9F6] px-6 py-4 flex items-center justify-between border-b border-[#27272A]">
                     <div>
-                        <h3 class="font-bold text-base">Finalizar Pedido · {{ store_settings.store_name }}</h3>
-                        <p class="text-xs text-zinc-300">Completa tus datos para enviar tu orden</p>
+                        <h3 class="font-editorial text-xl font-semibold">Finalizar Pedido · {{ store_settings.store_name }}</h3>
+                        <p class="text-xs text-[#D4D1C7]">Completa tus datos para enviar tu orden</p>
                     </div>
                     <button type="button" onclick="closeCheckoutModal()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
                 </div>
 
-                <form id="checkoutForm" onsubmit="submitOrder(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-                    <div class="bg-[#F6F6F6] rounded-2xl p-4 flex items-center justify-between">
+                <form id="checkoutForm" onsubmit="submitOrder(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto bg-[#FAF9F6]">
+                    <div class="bg-white border border-[#E5E3DC] rounded-2xl p-4 flex items-center justify-between">
                         <div>
-                            <p class="text-xs text-zinc-500">Resumen (<span id="chkUnits">0</span> prendas)</p>
-                            <p id="chkModeBadge" class="text-xs font-extrabold text-[#141414] mt-0.5">Modalidad Detal</p>
+                            <p class="text-xs text-[#6B6B6B]">Resumen (<span id="chkUnits">0</span> productos)</p>
+                            <p id="chkModeBadge" class="text-xs font-bold text-[#18181B] mt-0.5">Modalidad Detal</p>
                         </div>
-                        <div class="text-right">
-                            <p id="chkTotalUsd" class="text-lg font-extrabold text-[#141414]">$0.00 USD</p>
-                            <p id="chkTotalBs" class="text-xs text-zinc-500">Bs. 0.00</p>
+                        <div class="text-right tabular-nums">
+                            <p id="chkTotalUsd" class="text-lg font-bold text-[#18181B]">$0.00 USD</p>
+                            <p id="chkTotalBs" class="text-xs text-[#6B6B6B]">Bs. 0.00</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 mb-1">Nombre y Apellido *</label>
+                            <label class="block text-xs font-semibold text-[#18181B] mb-1">Nombre y Apellido *</label>
                             <input type="text" id="chkName" required placeholder="Ej: Mariana Rojas"
-                                   class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                                   class="w-full px-4 py-2.5 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 mb-1">Cédula / Documento *</label>
+                            <label class="block text-xs font-semibold text-[#18181B] mb-1">Cédula / Documento *</label>
                             <input type="text" id="chkDni" required placeholder="Ej: V-26845120"
-                                   class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                                   class="w-full px-4 py-2.5 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-[#18181B] mb-1">Teléfono (WhatsApp) *</label>
+                            <input type="text" id="chkPhone" required placeholder="Ej: 0412-1234567"
+                                   class="w-full px-4 py-2.5 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#18181B] mb-1">Correo Electrónico *</label>
+                            <input type="email" id="chkEmail" required placeholder="Ej: cliente@correo.com"
+                                   class="w-full px-4 py-2.5 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-zinc-700 mb-1">Teléfono (WhatsApp) *</label>
-                        <input type="text" id="chkPhone" required placeholder="Ej: 0412-1234567"
-                               class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-700 mb-1.5">Modo de Entrega *</label>
+                        <label class="block text-xs font-semibold text-[#18181B] mb-1.5">Modo de Entrega *</label>
                         <div class="grid grid-cols-3 gap-2">
                             <label class="cursor-pointer">
                                 <input type="radio" name="deliveryType" value="Envío Nacional (MRW / Zoom)" checked class="peer sr-only">
-                                <div class="text-center p-2.5 rounded-2xl border border-zinc-200 peer-checked:border-[#2B2B2B] peer-checked:bg-[#2B2B2B] peer-checked:text-white transition">
+                                <div class="text-center p-2.5 rounded-xl bg-white border border-[#E5E3DC] peer-checked:border-[#18181B] peer-checked:bg-[#18181B] peer-checked:text-[#FAF9F6] transition">
                                     <i class="fa-solid fa-truck-fast text-sm mb-1 block"></i>
                                     <span class="text-[11px] font-semibold block leading-tight">Envío Nacional</span>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="deliveryType" value="Retiro Personal" class="peer sr-only">
-                                <div class="text-center p-2.5 rounded-2xl border border-zinc-200 peer-checked:border-[#2B2B2B] peer-checked:bg-[#2B2B2B] peer-checked:text-white transition">
+                                <div class="text-center p-2.5 rounded-xl bg-white border border-[#E5E3DC] peer-checked:border-[#18181B] peer-checked:bg-[#18181B] peer-checked:text-[#FAF9F6] transition">
                                     <i class="fa-solid fa-store text-sm mb-1 block"></i>
                                     <span class="text-[11px] font-semibold block leading-tight">Retiro Personal</span>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="deliveryType" value="Entrega a Domicilio" class="peer sr-only">
-                                <div class="text-center p-2.5 rounded-2xl border border-zinc-200 peer-checked:border-[#2B2B2B] peer-checked:bg-[#2B2B2B] peer-checked:text-white transition">
+                                <div class="text-center p-2.5 rounded-xl bg-white border border-[#E5E3DC] peer-checked:border-[#18181B] peer-checked:bg-[#18181B] peer-checked:text-[#FAF9F6] transition">
                                     <i class="fa-solid fa-motorcycle text-sm mb-1 block"></i>
                                     <span class="text-[11px] font-semibold block leading-tight">A Domicilio</span>
                                 </div>
                             </label>
                         </div>
-                        <div id="checkoutPickupNote" class="mt-2 text-xs text-zinc-600 bg-[#F6F6F6] p-2.5 rounded-2xl border border-zinc-200/80 flex items-start gap-2">
-                            <i class="fa-solid fa-store text-zinc-800 text-xs mt-0.5"></i>
+                        <div id="checkoutPickupNote" class="mt-2 text-xs text-[#6B6B6B] bg-white p-2.5 rounded-xl border border-[#E5E3DC] flex items-start gap-2">
+                            <i class="fa-solid fa-store text-[#9A5B25] text-xs mt-0.5"></i>
                             <div>
-                                <span class="font-bold text-[#141414] block">Dirección de Retiro en Tienda:</span>
+                                <span class="font-semibold text-[#18181B] block">Dirección de Retiro en Tienda:</span>
                                 <span>{{ store_settings.store_address|default:store_settings.store_location }}</span>
                             </div>
                         </div>
@@ -458,13 +623,13 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 mb-1">Ciudad / Estado *</label>
+                            <label class="block text-xs font-semibold text-[#18181B] mb-1">Ciudad / Estado *</label>
                             <input type="text" id="chkCity" required placeholder="Ej: Caracas"
-                                   class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                                   class="w-full px-4 py-2.5 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 mb-1">Método de Pago *</label>
-                            <select id="chkPayment" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                            <label class="block text-xs font-semibold text-[#18181B] mb-1">Método de Pago *</label>
+                            <select id="chkPayment" class="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]">
                                 <option value="Pago Móvil (Bs.)">Pago Móvil (Bs.)</option>
                                 <option value="Efectivo (Divisas)">Efectivo (Divisas)</option>
                                 <option value="Zinli / Wally">Zinli / Wally</option>
@@ -474,42 +639,42 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-zinc-700 mb-1">Agencia MRW/Zoom o Dirección *</label>
+                        <label class="block text-xs font-semibold text-[#18181B] mb-1">Agencia MRW/Zoom o Dirección *</label>
                         <input type="text" id="chkAddress" required placeholder="Ej: Agencia MRW Altamira o dirección exacta"
-                               class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]">
+                               class="w-full px-4 py-2.5 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-zinc-700 mb-1">Notas del Pedido (Opcional)</label>
-                        <textarea id="chkNotes" rows="2" placeholder="Algún comentario sobre tallas o entrega..."
-                                  class="w-full px-4 py-2 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]"></textarea>
+                        <label class="block text-xs font-semibold text-[#18181B] mb-1">Notas del Pedido (Opcional)</label>
+                        <textarea id="chkNotes" rows="2" placeholder="Algún comentario sobre modelo, garantía o entrega..."
+                                  class="w-full px-4 py-2 text-sm bg-white border border-[#E5E3DC] rounded-xl focus:outline-none focus:border-[#18181B]"></textarea>
                     </div>
 
                     <button type="submit" id="btnSubmitOrder"
-                            class="w-full py-3.5 rounded-full bg-[#2B2B2B] hover:bg-black text-white font-bold text-sm tracking-wide transition shadow-lg flex items-center justify-center gap-2">
+                            class="w-full py-3.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-[#FAF9F6] font-semibold text-sm tracking-wide transition flex items-center justify-center gap-2">
                         <span>CONFIRMAR ORDEN</span>
                         <i class="fa-solid fa-check"></i>
                     </button>
                 </form>
             </div>
 
-            <div id="checkoutStepSuccess" class="hidden p-8 text-center bg-[#F6F6F6]">
-                <div class="w-16 h-16 rounded-full bg-[#2B2B2B] text-white flex items-center justify-center mx-auto mb-4 shadow-md">
+            <div id="checkoutStepSuccess" class="hidden p-8 text-center bg-[#FAF9F6]">
+                <div class="w-16 h-16 rounded-full bg-[#18181B] text-[#FAF9F6] flex items-center justify-center mx-auto mb-4">
                     <i class="fa-solid fa-check text-2xl"></i>
                 </div>
-                <h3 class="text-xl font-extrabold text-[#141414]">¡Orden Creada con Éxito!</h3>
-                <p class="text-xs font-bold text-zinc-500 mt-1">Código: <span id="successOrderNumber" class="text-[#141414]">#SH-0000</span></p>
-                <p class="text-sm text-zinc-600 mt-3 leading-relaxed">
+                <h3 class="font-editorial text-2xl font-semibold text-[#18181B]">Orden Creada con Éxito</h3>
+                <p class="text-xs font-semibold text-[#6B6B6B] mt-1">Código: <span id="successOrderNumber" class="text-[#18181B] tabular-nums">#SH-0000</span></p>
+                <p class="text-sm text-[#6B6B6B] mt-3 leading-relaxed">
                     Pulsa en <strong>"Continuar a WhatsApp"</strong> para enviar el detalle de tu pedido al equipo de {{ store_settings.store_name }}.
                 </p>
 
                 <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
                     <button type="button" onclick="closeCheckoutModal()"
-                            class="px-5 py-3 rounded-full border border-zinc-300 bg-white text-[#141414] text-xs font-bold transition">
-                        Seguir viendo prendas
+                            class="px-5 py-3 rounded-full border border-[#E5E3DC] bg-white text-[#18181B] text-xs font-semibold transition hover:bg-[#F3F1EC]">
+                        Seguir viendo productos
                     </button>
                     <a id="successWhatsappBtn" href="#" target="_blank"
-                       class="px-6 py-3 rounded-full bg-[#2B2B2B] hover:bg-black text-white text-xs font-bold transition inline-flex items-center justify-center gap-2 shadow-md">
+                       class="px-6 py-3 rounded-full bg-[#18181B] hover:bg-[#27272A] text-[#FAF9F6] text-xs font-semibold transition inline-flex items-center justify-center gap-2">
                         <i class="fa-brands fa-whatsapp text-base text-emerald-400"></i>
                         <span>Continuar a WhatsApp</span>
                     </a>
@@ -522,27 +687,27 @@
     <!-- =================================================================== -->
     <!-- MODAL SECCIÓN DE USUARIO, CUENTA REGISTRADA Y RESEÑAS               -->
     <!-- =================================================================== -->
-    <div id="userSectionModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-[30px] max-w-2xl w-full overflow-hidden shadow-2xl border border-zinc-100 my-auto max-h-[92vh] flex flex-col">
+    <div id="userSectionModal" class="fixed inset-0 bg-slate-950/60 z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-[30px] max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-100 my-auto max-h-[92vh] flex flex-col">
             
             <!-- Cabecera Usuario -->
-            <div class="bg-[#2B2B2B] text-white px-6 py-4 flex items-center justify-between">
+            <div class="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-white text-[#141414] flex items-center justify-center font-extrabold text-sm shadow">
+                    <div class="w-10 h-10 rounded-full bg-white text-[#0F172A] flex items-center justify-center font-extrabold text-sm shadow">
                         <i class="fa-regular fa-user"></i>
                     </div>
                     <div>
                         <h3 id="userModalHeaderName" class="font-extrabold text-base leading-tight">Sección de Usuario · {{ store_settings.store_name }}</h3>
-                        <p id="userModalHeaderSub" class="text-xs text-zinc-300">Inicia sesión con tu cuenta registrada para comentar prendas</p>
+                        <p id="userModalHeaderSub" class="text-xs text-slate-300">Inicia sesión con tu cuenta registrada para opinar sobre productos</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeUserSectionModal()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
             </div>
 
             <!-- Pestañas de la Sección de Usuario -->
-            <div class="grid grid-cols-3 border-b border-zinc-200 bg-[#FAFAFA] text-xs font-extrabold text-center">
+            <div class="grid grid-cols-3 border-b border-slate-200 bg-[#F8FAFC] text-xs font-extrabold text-center">
                 <button type="button" onclick="switchUserSectionTab('write-review')" id="uTabBtn-write-review"
-                        class="py-3 border-b-2 border-[#141414] text-[#141414]">
+                        class="py-3 border-b-2 border-[#0060a9] text-[#0060a9]">
                     <i class="fa-regular fa-star mr-1"></i> Agregar Reseña
                 </button>
                 <button type="button" onclick="switchUserSectionTab('all-reviews')" id="uTabBtn-all-reviews"
@@ -569,7 +734,7 @@
                         <div>
                             <h4 class="text-base font-extrabold text-[#141414]">Solo usuarios con cuenta registrada pueden comentar</h4>
                             <p class="text-xs text-zinc-500 mt-1 max-w-md mx-auto leading-relaxed">
-                                Para publicar una reseña sobre una prenda o conjunto en {{ store_settings.store_name }}, primero debes iniciar sesión con tu cuenta registrada o crear una gratis.
+                                Para publicar una reseña sobre un producto en {{ store_settings.store_name }}, primero debes iniciar sesión con tu cuenta registrada o crear una gratis.
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -602,7 +767,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 mb-1">Selecciona la Prenda o Conjunto *</label>
+                            <label class="block text-xs font-bold text-zinc-700 mb-1">Selecciona el Producto *</label>
                             <select id="uRevProductSelect" required
                                     class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B] font-semibold">
                             </select>
@@ -646,7 +811,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 mb-1">Tu Reseña de la Prenda o Conjunto *</label>
+                            <label class="block text-xs font-bold text-zinc-700 mb-1">Tu Reseña del Producto *</label>
                             <textarea id="uRevComment" rows="3" required
                                       placeholder="Cuéntanos qué te pareció la calidad de la tela, el color y cómo horma el conjunto..."
                                       class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:outline-none focus:bg-white focus:border-[#2B2B2B]"></textarea>
@@ -751,14 +916,9 @@
                                            class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:bg-white focus:outline-none">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 mb-1">Talla Habitual</label>
-                                    <select id="regSize" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:bg-white focus:outline-none">
-                                        <option value="XS">Talla XS</option>
-                                        <option value="S" selected>Talla S</option>
-                                        <option value="M">Talla M</option>
-                                        <option value="L">Talla L</option>
-                                        <option value="XL">Talla XL</option>
-                                    </select>
+                                    <label class="block text-xs font-bold text-zinc-700 mb-1">Cédula / RIF *</label>
+                                    <input type="text" id="regDni" required placeholder="Ej: V-26845120"
+                                           class="w-full px-4 py-2.5 text-sm bg-[#F6F6F6] border border-zinc-200 rounded-2xl focus:bg-white focus:outline-none">
                                 </div>
                             </div>
 
@@ -833,6 +993,7 @@
     <script>
         window.STORE_CONFIG = {
             currencySymbol: "{{ store_settings.currency_symbol|escapejs }}",
+            currencyCode: "{{ store_settings.currency_code|default:'USD'|escapejs }}",
             bcvRate: parseFloat("{{ store_settings.bcv_rate|default:'45.80' }}".replace(',', '.')) || 45.80,
             combineWholesale: {{ store_settings.combine_wholesale_enabled|yesno:"true,false" }},
             globalMinUnits: parseInt("{{ store_settings.global_wholesale_min_units|default:'6' }}"),
@@ -841,7 +1002,30 @@
         };
         window.CURRENT_USER = {{ current_user_json|default:'{"is_authenticated": false}'|safe }};
     </script>
-    <script src="{% static 'js/cart.js' %}"></script>
+    <script>
+        (function () {
+            const pop = document.getElementById('navCategoriesPopover');
+            const trigger = document.querySelector('[popovertarget="navCategoriesPopover"]');
+            if (!pop || !trigger) return;
+            if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+                import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
+            }
+            pop.addEventListener('toggle', function (event) {
+                if (event.newState === 'open' && !(window.CSS && CSS.supports('position-area', 'block-end'))) {
+                    const rect = trigger.getBoundingClientRect();
+                    const pRect = pop.getBoundingClientRect();
+                    let top = rect.bottom + 8;
+                    if (top + pRect.height > window.innerHeight) {
+                        top = Math.max(8, rect.top - pRect.height - 8);
+                    }
+                    const left = Math.min(Math.max(8, rect.left), window.innerWidth - pRect.width - 8);
+                    pop.style.top = top + 'px';
+                    pop.style.left = left + 'px';
+                }
+            });
+        })();
+    </script>
+    <script src="{% static 'js/cart.js' %}?v=4"></script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

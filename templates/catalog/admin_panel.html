@@ -3,178 +3,212 @@
 
 {% block title %}Administración | {{ store_settings.store_name }}{% endblock %}
 
-{% block content %}
-<div class="max-w-7xl mx-auto px-4 py-6">
+{% block extra_head %}
+<style>
+    /* Armonización Editorial del Panel de Administración */
+    #tabPanel-inventory, #tabPanel-orders, #tabPanel-promobanner, #tabPanel-settings {
+        --editorial-ink: #18181B;
+    }
+    .admin-editorial-scope .bg-\[\#0060a9\] {
+        background-color: #18181B !important;
+    }
+    .admin-editorial-scope .hover\:bg-\[\#004c87\]:hover {
+        background-color: #27272A !important;
+    }
+    .admin-editorial-scope .text-\[\#0060a9\] {
+        color: #9A5B25 !important;
+    }
+    .admin-editorial-scope .border-\[\#0060a9\] {
+        border-color: #18181B !important;
+    }
+    .admin-editorial-scope .bg-sky-50 {
+        background-color: #FBF5EE !important;
+    }
+    .admin-editorial-scope .border-sky-200 {
+        border-color: #E5E3DC !important;
+    }
+    .admin-editorial-scope .border-slate-200 {
+        border-color: #E5E3DC !important;
+    }
+    .admin-editorial-scope .bg-slate-50 {
+        background-color: #FAF9F6 !important;
+    }
+    .admin-editorial-scope .text-\[\#0F172A\] {
+        color: #18181B !important;
+    }
+</style>
+{% endblock %}
 
-    <!-- Cabecera del Panel Privado del Dueño -->
-    <div class="bg-[#1E1B18] text-white rounded-2xl p-6 mb-6 shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 admin-editorial-scope">
+
+    <!-- Cabecera Editorial del Dashboard -->
+    <div class="bg-[#18181B] text-[#FAF9F6] rounded-[24px] p-6 sm:p-7 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#8C4A32] text-white text-xs font-bold mb-2">
-                <i class="fa-solid fa-key text-[11px]"></i> Panel Privado de Administración
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 text-[#E5C185] text-[11px] font-semibold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-microchip text-[10px]"></i> Dashboard Editorial
             </span>
-            <h1 class="text-2xl font-extrabold tracking-tight">Gestión de {{ store_settings.store_name }}</h1>
-            <p class="text-xs sm:text-sm text-stone-300 mt-1">
-                Agrega prendas, configura precios al detal y al mayor, unidades mínimas, tallas, colores y administra pedidos.
+            <h1 class="font-editorial text-3xl font-semibold tracking-tight">{{ store_settings.store_name }}</h1>
+            <p class="text-xs sm:text-sm text-[#D4D1C7] mt-1">
+                El inventario, precios y categorías se gestionan desde tu sistema ERP y se reflejan aquí automáticamente.
             </p>
         </div>
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 max-w-full">
-            <button type="button" onclick="openProductAdminModal()"
-                    class="h-9 px-3.5 rounded-xl bg-[#8C4A32] hover:bg-[#a1563b] text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <i class="fa-solid fa-plus text-[11px]"></i>
-                <span>Nueva Prenda</span>
+            <button type="button" onclick="syncTVirtualCatalog()"
+                    class="h-9 px-4 rounded-full bg-[#FAF9F6] hover:bg-[#E5E3DC] text-[#18181B] font-semibold text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-rotate text-[11px]"></i>
+                <span>Sincronizar Catálogo</span>
             </button>
-            <button type="button" onclick="switchAdminTab('promobanner')"
-                    class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <i class="fa-solid fa-bullhorn text-[#e89d84] text-[11px]"></i>
-                <span>Banner y Descuentos</span>
+            <button type="button" onclick="switchAdminTab('orders')"
+                    class="h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[#FAF9F6] font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-file-invoice-dollar text-[#E5C185] text-[11px]"></i>
+                <span>Pedidos ({{ orders|length }})</span>
             </button>
-            <button type="button" onclick="switchAdminTab('categories')"
-                    class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <i class="fa-solid fa-image text-[#e89d84] text-[11px]"></i>
-                <span>Categorías</span>
-            </button>
-            <button type="button" onclick="switchAdminTab('attributes')"
-                    class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <i class="fa-solid fa-palette text-[#e89d84] text-[11px]"></i>
-                <span>Colores y Tallas</span>
-            </button>
-            <button type="button" onclick="resetDemoCatalog()"
-                    title="Restaurar catálogo de demostración"
-                    class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <i class="fa-solid fa-rotate-right text-[11px]"></i>
-                <span>Restaurar</span>
-            </button>
+            <a href="{% url 'catalog:index' %}" target="_blank"
+               class="h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[#FAF9F6] font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-store text-emerald-300 text-[11px]"></i>
+                <span>Ver Tienda</span>
+            </a>
             <a href="{% url 'catalog:owner_logout' %}"
-               class="h-9 px-3 rounded-xl bg-white/10 hover:bg-red-600 text-stone-300 hover:text-white font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+               class="h-9 px-3.5 rounded-full bg-white/10 hover:bg-red-600 text-[#D4D1C7] hover:text-white font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
                 <span>Salir</span>
             </a>
         </div>
     </div>
 
-    <!-- Tarjetas de Métricas -->
+    <!-- Tarjetas de Métricas Editorial -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white rounded-2xl p-4 border border-[#E5E0D8]">
-            <p class="text-xs text-stone-500 font-medium">Prendas Activas</p>
-            <p class="text-2xl font-extrabold text-[#1E1B18] mt-1">{{ products|length }}</p>
-            <p class="text-[11px] text-[#8C4A32] font-semibold mt-0.5">{{ wholesale_items_count }} con rebaja al mayor</p>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E3DC]">
+            <p class="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold">Equipos en Catálogo</p>
+            <p class="font-editorial text-3xl font-semibold text-[#18181B] mt-1 tabular-nums">{{ products|length }}</p>
+            <p class="text-[11px] text-[#9A5B25] font-semibold mt-0.5">{{ categories|length }} categorías sincronizadas</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E5E0D8]">
-            <p class="text-xs text-stone-500 font-medium">Tallas y Colores Activos</p>
-            <p class="text-2xl font-extrabold text-[#1E1B18] mt-1">{{ sizes|length }} <span class="text-xs font-normal text-stone-500">tallas</span> · {{ colors|length }} <span class="text-xs font-normal text-stone-500">colores</span></p>
-            <button type="button" onclick="switchAdminTab('attributes')" class="text-[11px] text-[#8C4A32] font-bold hover:underline mt-0.5 inline-flex items-center gap-1">
-                Personalizar tallas y colores <i class="fa-solid fa-arrow-right text-[9px]"></i>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E3DC]">
+            <p class="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold">Stock Disponible</p>
+            <p class="font-editorial text-3xl font-semibold text-[#18181B] mt-1 tabular-nums">{{ total_stock }} <span class="font-sans text-xs font-normal text-[#6B6B6B]">uds</span></p>
+            <p class="text-[11px] text-[#6B6B6B] mt-0.5">Gestionado desde el sistema ERP</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E3DC]">
+            <p class="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold">Pedidos por Atender</p>
+            <p class="font-editorial text-3xl font-semibold text-[#9A5B25] mt-1 tabular-nums">{{ pending_orders_count }}</p>
+            <button type="button" onclick="switchAdminTab('orders')" class="text-[11px] text-[#18181B] font-semibold hover:underline mt-0.5 inline-flex items-center gap-1">
+                Gestionar {{ orders|length }} órdenes <i class="fa-solid fa-arrow-right text-[9px]"></i>
             </button>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E5E0D8]">
-            <p class="text-xs text-stone-500 font-medium">Pedidos por Atender</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ pending_orders_count }}</p>
-            <p class="text-[11px] text-stone-500 mt-0.5">De {{ orders|length }} órdenes totales</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E5E0D8]">
-            <p class="text-xs text-stone-500 font-medium">Ventas Registradas</p>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ store_settings.currency_symbol }}{{ total_sales|floatformat:2 }}</p>
-            <p class="text-[11px] text-stone-500 mt-0.5">Tasa ref: Bs. {{ store_settings.bcv_rate|floatformat:2 }}</p>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E3DC]">
+            <p class="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold">Ventas y Tasa Cambiaria</p>
+            <p class="font-editorial text-3xl font-semibold text-emerald-700 mt-1 tabular-nums">{{ store_settings.currency_symbol }}{{ total_sales|floatformat:2 }}</p>
+            <div class="flex items-center justify-between mt-0.5 gap-2">
+                <span class="text-[11px] text-[#6B6B6B] truncate tabular-nums">
+                    USD: Bs. {{ store_settings.bcv_rate|floatformat:2 }}{% if store_settings.eur_rate > 0 %} · EUR: Bs. {{ store_settings.eur_rate|floatformat:2 }}{% endif %}
+                </span>
+                <button type="button" onclick="syncOfficialUsdEurRates(this)" class="text-[11px] text-[#9A5B25] font-semibold hover:underline shrink-0">Actualizar</button>
+            </div>
         </div>
     </div>
 
-    <!-- Pestañas -->
-    <div class="flex items-center gap-2 border-b border-stone-200 mb-6 overflow-x-auto no-scrollbar">
+    <!-- Pestañas del Dashboard -->
+    <div class="flex items-center gap-2 border-b border-[#E5E3DC] mb-6 overflow-x-auto no-scrollbar">
         <button type="button" onclick="switchAdminTab('inventory')" id="tabBtn-inventory"
-                class="px-5 py-3 text-sm font-bold border-b-2 border-[#8C4A32] text-[#1E1B18] whitespace-nowrap">
-            <i class="fa-solid fa-shirt mr-1.5 text-[#8C4A32]"></i> Prendas y Precios ({{ products|length }})
-        </button>
-        <button type="button" onclick="switchAdminTab('promobanner')" id="tabBtn-promobanner"
-                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-[#1E1B18] whitespace-nowrap">
-            <i class="fa-solid fa-bullhorn mr-1.5 text-[#8C4A32]"></i> Banner y Descuentos
-        </button>
-        <button type="button" onclick="switchAdminTab('categories')" id="tabBtn-categories"
-                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-[#1E1B18] whitespace-nowrap">
-            <i class="fa-solid fa-image mr-1.5 text-[#8C4A32]"></i> Categorías ({{ categories|length }})
-        </button>
-        <button type="button" onclick="switchAdminTab('attributes')" id="tabBtn-attributes"
-                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-[#1E1B18] whitespace-nowrap">
-            <i class="fa-solid fa-palette mr-1.5 text-[#8C4A32]"></i> Colores y Tallas ({{ sizes|length }} / {{ colors|length }})
+                class="px-5 py-3 text-sm font-semibold border-b-2 border-[#18181B] text-[#18181B] whitespace-nowrap">
+            <i class="fa-solid fa-boxes-stacked mr-1.5 text-[#9A5B25]"></i> Catálogo e Inventario ({{ products|length }})
         </button>
         <button type="button" onclick="switchAdminTab('orders')" id="tabBtn-orders"
-                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-[#1E1B18] whitespace-nowrap">
-            <i class="fa-solid fa-receipt mr-1.5"></i> Pedidos Recibidos ({{ orders|length }})
+                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-[#6B6B6B] hover:text-[#18181B] whitespace-nowrap">
+            <i class="fa-solid fa-receipt mr-1.5 text-[#9A5B25]"></i> Pedidos y Facturación ({{ orders|length }})
+        </button>
+        <button type="button" onclick="switchAdminTab('promobanner')" id="tabBtn-promobanner"
+                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-[#6B6B6B] hover:text-[#18181B] whitespace-nowrap">
+            <i class="fa-solid fa-bullhorn mr-1.5 text-[#9A5B25]"></i> Banner Destacado
         </button>
         <button type="button" onclick="switchAdminTab('settings')" id="tabBtn-settings"
-                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-[#1E1B18] whitespace-nowrap">
-            <i class="fa-solid fa-sliders mr-1.5"></i> Ajustes de Tienda y Mayoreo
+                class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-[#6B6B6B] hover:text-[#18181B] whitespace-nowrap">
+            <i class="fa-solid fa-sliders mr-1.5"></i> Ajustes de Tienda
         </button>
     </div>
 
-    <!-- TAB 1: INVENTARIO -->
+    <!-- TAB 1: CATÁLOGO E INVENTARIO (GESTIONADO EN ERP) -->
     <section id="tabPanel-inventory" class="space-y-4">
-        <div class="bg-white rounded-2xl border border-[#E5E0D8] overflow-hidden shadow-xs">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="text-xs text-slate-700">
+                <p class="font-bold text-[#0060a9] flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Inventario gestionado desde el sistema ERP (Solo lectura)
+                </p>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                    Para crear, editar o ajustar precios y existencias de productos, hazlo en tu sistema administrativo.
+                    {% if tvirtual_config.last_sync_at %} Última actualización: {{ tvirtual_config.last_sync_at|date:"d/m/Y H:i" }}.{% endif %}
+                </p>
+            </div>
+            <button type="button" onclick="syncTVirtualCatalog()"
+                    class="px-4 py-2 rounded-xl bg-[#0060a9] hover:bg-[#004c87] text-white text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-rotate"></i> Sincronizar Ahora
+            </button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
-                        <tr class="bg-[#FAF7F4] text-[#1E1B18] text-xs uppercase font-bold border-b border-[#E5E0D8]">
-                            <th class="py-3.5 px-4">Prenda</th>
+                        <tr class="bg-slate-50 text-[#0F172A] text-xs uppercase font-bold border-b border-slate-200">
+                            <th class="py-3.5 px-4">Producto</th>
+                            <th class="py-3.5 px-3">Categoría</th>
                             <th class="py-3.5 px-3">Precio Detal</th>
                             <th class="py-3.5 px-3">Precio Al Mayor</th>
-                            <th class="py-3.5 px-3">Mínimo Mayor</th>
-                            <th class="py-3.5 px-3">Tallas y Colores</th>
+                            <th class="py-3.5 px-3">Mín. Mayor</th>
                             <th class="py-3.5 px-3">Stock</th>
-                            <th class="py-3.5 px-4 text-right">Acciones</th>
+                            <th class="py-3.5 px-4 text-right">Estado</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-stone-100">
+                    <tbody class="divide-y divide-slate-100">
                         {% for p in products %}
-                        <tr class="hover:bg-[#FAF7F4]/60 transition">
+                        <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ p.image_url }}" alt="{{ p.name }}" class="w-12 h-14 object-cover rounded-lg border border-stone-200 shrink-0">
+                                    <img src="{{ p.image_url }}" alt="{{ p.name }}" class="w-12 h-12 object-contain bg-slate-50 rounded-lg border border-slate-200 shrink-0 p-1">
                                     <div>
-                                        <p class="font-bold text-[#1E1B18] leading-snug">{{ p.name }}</p>
-                                        <p class="text-xs text-stone-500">{{ p.category.name }} · Ref: {{ p.sku|default:'N/A' }}</p>
-                                        {% if p.is_immediate %}
-                                        <span class="inline-block mt-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">En Stock Inmediato</span>
-                                        {% endif %}
+                                        <p class="font-bold text-[#0F172A] leading-snug">{{ p.name }}</p>
+                                        <p class="text-xs text-slate-500">SKU / Ref: {{ p.sku|default:'N/A' }}</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-3 px-3 font-bold text-[#1E1B18]">
+                            <td class="py-3 px-3 text-xs font-semibold text-slate-700">
+                                {{ p.category.name }}
+                            </td>
+                            <td class="py-3 px-3 font-bold text-[#0F172A]">
                                 {{ store_settings.currency_symbol }}{{ p.price_retail|floatformat:2 }}
+                                <span class="ml-1 inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold uppercase">{{ p.currency|default:'USD' }}</span>
                             </td>
                             <td class="py-3 px-3">
-                                <span class="font-extrabold text-[#8C4A32]">{{ store_settings.currency_symbol }}{{ p.price_wholesale|floatformat:2 }}</span>
+                                <span class="font-extrabold text-[#0060a9]">{{ store_settings.currency_symbol }}{{ p.price_wholesale|floatformat:2 }}</span>
                                 {% if p.discount_percent > 0 %}
-                                <span class="block text-[10px] font-bold text-emerald-700">Rebaja -{{ p.discount_percent }}%</span>
+                                <span class="block text-[10px] font-bold text-emerald-700">Ahorro -{{ p.discount_percent }}%</span>
                                 {% endif %}
                             </td>
                             <td class="py-3 px-3">
-                                <span class="px-2.5 py-1 rounded-full bg-[#FAF7F4] border border-[#E5E0D8] text-[#8C4A32] font-bold text-xs">
+                                <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs">
                                     {{ p.wholesale_min_qty }}+ uds
                                 </span>
                             </td>
-                            <td class="py-3 px-3">
-                                <div class="flex flex-wrap gap-1 mb-1">
-                                    {% for s in p.sizes.all %}
-                                    <span class="px-1.5 py-0.5 text-[10px] font-bold border border-stone-300 text-[#1E1B18] rounded">{{ s.name }}</span>
-                                    {% endfor %}
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    {% for c in p.colors.all %}
-                                    <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background-color: {{ c.hex_code }};" title="{{ c.name }}"></span>
-                                    {% endfor %}
-                                </div>
-                            </td>
-                            <td class="py-3 px-3 text-xs font-semibold text-stone-700">
+                            <td class="py-3 px-3 text-xs font-semibold text-slate-700">
                                 {{ p.stock }} uds
                             </td>
-                            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-                                <button type="button" onclick="openProductAdminModal({{ p.id }})"
-                                        class="px-3 py-1.5 rounded-lg bg-[#FAF7F4] border border-[#E5E0D8] hover:bg-[#1E1B18] hover:text-white text-xs font-semibold transition">
-                                    <i class="fa-solid fa-pen-to-square"></i> Editar
-                                </button>
-                                <button type="button" onclick="deleteProductAdmin({{ p.id }}, '{{ p.name|escapejs }}')"
-                                        class="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-xs transition">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
+                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                {% if p.is_active %}
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Activo
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">
+                                    Inactivo
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="py-10 text-center text-sm text-slate-500">
+                                No hay productos sincronizados aún. Haz clic en <strong>Sincronizar Catálogo</strong>.
                             </td>
                         </tr>
                         {% endfor %}
@@ -234,7 +268,7 @@
                                 Etiqueta Superior (Badge)
                             </label>
                             <input type="text" id="promoBadge" value="{{ store_settings.promo_badge }}"
-                                   placeholder="Ej: COLECCIÓN SHIBUI, DESCUENTO 20%, LIQUIDACIÓN, OFERTA ESPECIAL"
+                                   placeholder="Ej: COLECCIÓN LUMINA, DESCUENTO 20%, LIQUIDACIÓN, OFERTA ESPECIAL"
                                    oninput="updatePromoLivePreview()"
                                    class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-[#FAF7F4] focus:bg-white focus:outline-none focus:border-[#8C4A32]">
                             <!-- Sugerencias a 1 clic -->
@@ -402,7 +436,7 @@
                         <div class="dark-grid-surface rounded-[28px] p-6 text-white relative overflow-hidden flex flex-col justify-between min-h-[260px] shadow-lg border border-stone-800">
                             <div class="relative z-10 max-w-[58%]">
                                 <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xs px-3 py-1 rounded-full mb-3 border border-white/15">
-                                    <img src="{% static 'img/shibui_logo.png' %}" alt="Logo" class="w-4 h-4 rounded-full bg-white object-contain">
+                                    <img src="{% static 'img/lumina_logo.png' %}" alt="Logo" class="w-4 h-4 rounded-full bg-white object-contain">
                                     <span id="prevBadge" class="text-[10px] font-bold uppercase tracking-widest text-zinc-200">
                                         {{ store_settings.promo_badge|default:"COLECCIÓN DESTACADA" }}
                                     </span>
@@ -957,17 +991,38 @@
                     </div>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between">
+                <div class="mt-4 pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <span class="text-xs text-stone-500 block">{{ o.total_units }} prendas ({{ o.get_order_type_display }})</span>
                         <span class="text-lg font-extrabold text-[#1E1B18]">Total: {{ store_settings.currency_symbol }}{{ o.total|floatformat:2 }} USD</span>
                     </div>
-                    <a href="https://wa.me/{{ o.customer_phone|cut:'+'|cut:' '|cut:'-' }}?text=Hola%20{{ o.customer_name|urlencode }}%2C%20te%20escribimos%20de%20{{ store_settings.store_name|urlencode }}%20sobre%20tu%20orden%20%23{{ o.order_number }}"
-                       target="_blank"
-                       class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
-                        <i class="fa-brands fa-whatsapp"></i> Contactar Comprador
-                    </a>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="syncOrderToTVirtual({{ o.id }})"
+                                class="px-3 py-2 rounded-xl bg-[#0060a9]/10 hover:bg-[#0060a9]/20 text-[#0060a9] text-xs font-semibold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            {% if o.tvirtual_quote_number %}Cot. #{{ o.tvirtual_quote_number }}{% else %}Cotizar T-Virtual{% endif %}
+                        </button>
+                        <button type="button" onclick="emitInvoiceInTVirtual({{ o.id }})"
+                                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                            {% if o.tvirtual_invoice_number %}Fact. #{{ o.tvirtual_invoice_number }}{% else %}Facturar T-Virtual{% endif %}
+                        </button>
+                        <button type="button" onclick="registerPaymentInTVirtual({{ o.id }})"
+                                class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-money-bill-wave"></i> Cobro
+                        </button>
+                        <a href="https://wa.me/{{ o.customer_phone|cut:'+'|cut:' '|cut:'-' }}?text=Hola%20{{ o.customer_name|urlencode }}%2C%20te%20escribimos%20de%20{{ store_settings.store_name|urlencode }}%20sobre%20tu%20orden%20%23{{ o.order_number }}"
+                           target="_blank"
+                           class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp"></i> Contactar Comprador
+                        </a>
+                    </div>
                 </div>
+                {% if o.tvirtual_sync_message %}
+                <p class="mt-2 text-[11px] px-2.5 py-1 rounded-lg {% if o.tvirtual_synced %}bg-emerald-50 text-emerald-700{% else %}bg-amber-50 text-amber-800{% endif %}">
+                    <i class="fa-solid fa-circle-info mr-1"></i> {{ o.tvirtual_sync_message }}
+                </p>
+                {% endif %}
             </div>
             {% endfor %}
         </div>
@@ -980,7 +1035,7 @@
 
     <!-- TAB 3: CONFIGURACIÓN -->
     <section id="tabPanel-settings" class="hidden">
-        <form onsubmit="saveStoreSettings(event)" class="bg-white rounded-2xl border border-[#E5E0D8] p-6 max-w-2xl space-y-4">
+        <form onsubmit="saveStoreSettings(event)" class="bg-white rounded-2xl border border-[#E5E0D8] p-6 max-w-2xl mx-auto space-y-4">
             <h3 class="text-base font-bold text-[#1E1B18] border-b border-stone-100 pb-2">Configuración General de la Tienda</h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1008,7 +1063,7 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 mb-1">Responsable / Dueño</label>
                     <input type="text" id="setOwnerName" value="{{ store_settings.owner_name }}" required
@@ -1019,17 +1074,66 @@
                     <input type="text" id="setOwnerPhone" value="{{ store_settings.owner_phone }}" required
                            class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-stone-700 mb-1">Tasa Bs. / USD</label>
-                    <input type="number" step="0.01" id="setBcvRate" value="{{ store_settings.bcv_rate|stringformat:'s' }}" required
-                           class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-bold text-[#0F172A]">Tasas Cambiarias (USD / EUR)</p>
+                        <p class="text-[11px] text-slate-500">Sincroniza la referencia oficial BCV o activa una tasa personalizada.</p>
+                    </div>
+                    <button type="button" onclick="syncOfficialUsdEurRates(this)"
+                            class="px-3 py-1.5 rounded-xl bg-[#0060a9] hover:bg-[#004c87] text-white text-xs font-bold transition shadow-2xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate text-[11px]"></i>
+                        <span>Traer Tasas USD / EUR</span>
+                    </button>
                 </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Tasa Dólar (Bs. / USD)</label>
+                        <input type="number" step="0.01" id="setBcvRate" value="{{ store_settings.bcv_rate|stringformat:'s' }}" required
+                               class="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Tasa Euro (Bs. / EUR)</label>
+                        <input type="number" step="0.01" id="setEurRate" value="{{ store_settings.eur_rate|stringformat:'s' }}"
+                               class="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-xl">
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2.5 cursor-pointer pt-1">
+                    <input type="checkbox" id="setUseCustomRate" {% if store_settings.use_custom_rate %}checked{% endif %}
+                           class="w-4 h-4 accent-[#0060a9]">
+                    <span class="text-xs font-semibold text-slate-700">Usar tasa personalizada (evita que la sincronización automática la sobrescriba)</span>
+                </label>
             </div>
 
             <div>
                 <label class="block text-xs font-semibold text-stone-700 mb-1">Anuncio Superior</label>
                 <input type="text" id="setAnnouncement" value="{{ store_settings.announcement }}"
                        class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-stone-100">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda por Defecto</label>
+                    <select id="setDefaultMoneda" class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl bg-white">
+                        <option value="USD" {% if tvirtual_config.default_moneda == 'USD' %}selected{% endif %}>USD (Dólares)</option>
+                        <option value="VES" {% if tvirtual_config.default_moneda == 'VES' %}selected{% endif %}>VES / Bs. (Bolívares)</option>
+                        <option value="EUR" {% if tvirtual_config.default_moneda == 'EUR' %}selected{% endif %}>EUR (Euros)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Cuenta Bancaria / Contable (Cobros)</label>
+                    <input type="text" id="setBankAccount" value="{{ tvirtual_config.default_bank_account }}" placeholder="Ej: 110101002"
+                           class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Serie de Facturación (Opcional)</label>
+                    <input type="text" id="setInvoiceSeries" value="{{ tvirtual_config.invoice_series }}" placeholder="Ej: A"
+                           class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                </div>
             </div>
 
             <div class="p-4 rounded-xl bg-[#FAF7F4] border border-[#E5E0D8] space-y-3">
@@ -1049,6 +1153,133 @@
                 Guardar Ajustes
             </button>
         </form>
+    </section>
+
+    <!-- TAB 7: INTEGRACIÓN T-VIRTUAL API -->
+    <section id="tabPanel-tvirtual" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="saveTVirtualConfig(event)" class="lg:col-span-2 bg-white rounded-2xl border border-[#E5E0D8] p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-[#1E1B18]">Conexión con T-Virtual API</h3>
+                        <p class="text-xs text-stone-500">Configura el Bearer Token y los parámetros por defecto según <a href="https://docs.tvirtual.net/" target="_blank" class="text-[#0060a9] underline">docs.tvirtual.net</a>.</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="tvEnabled" {% if tvirtual_config.is_enabled %}checked{% endif %} class="w-4 h-4 accent-[#0060a9]">
+                        <span class="text-xs font-bold text-[#1E1B18]">Integración Activa</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">URL Base de la API</label>
+                        <input type="url" id="tvBaseUrl" value="{{ tvirtual_config.base_url }}" required
+                               placeholder="https://qa.tvirtual.net/api"
+                               class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">
+                            Bearer Token
+                            {% if tvirtual_config.bearer_token %}<span class="text-emerald-700 font-normal">(Configurado)</span>{% endif %}
+                        </label>
+                        <input type="password" id="tvBearerToken" value=""
+                               placeholder="{% if tvirtual_config.bearer_token %}•••••••••••••••• (dejar vacío para mantener el actual){% else %}Pega aquí tu Bearer Token de T-Virtual{% endif %}"
+                               class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Almacén por Defecto</label>
+                        <input type="text" id="tvAlmacen" value="{{ tvirtual_config.default_almacen }}" placeholder="UNO"
+                               class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Código de Vendedor</label>
+                        <input type="text" id="tvVendedor" value="{{ tvirtual_config.default_vendedor }}" placeholder="ecommerce"
+                               class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda por Defecto</label>
+                        <select id="tvMoneda" class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl bg-white">
+                            <option value="USD" {% if tvirtual_config.default_moneda == 'USD' %}selected{% endif %}>USD (Dólares)</option>
+                            <option value="VES" {% if tvirtual_config.default_moneda == 'VES' %}selected{% endif %}>VES / Bs. (Bolívares)</option>
+                            <option value="EUR" {% if tvirtual_config.default_moneda == 'EUR' %}selected{% endif %}>EUR (Euros)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Tarifa IVA Decimal (0.00 / 0.16)</label>
+                        <input type="number" step="0.01" id="tvTaxRate" value="{{ tvirtual_config.default_tax_rate|stringformat:'.2f' }}"
+                               class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Cuenta Bancaria / Contable (Cobros)</label>
+                        <input type="text" id="tvBankAccount" value="{{ tvirtual_config.default_bank_account }}" placeholder="Ej: 110101002"
+                               class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Serie de Facturación (Opcional)</label>
+                        <input type="text" id="tvInvoiceSeries" value="{{ tvirtual_config.invoice_series }}" placeholder="Ej: A"
+                               class="w-full px-3.5 py-2 text-sm border border-stone-300 rounded-xl">
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-stone-100">
+                    <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+                        <input type="checkbox" id="tvAutoSyncOrders" {% if tvirtual_config.auto_sync_orders %}checked{% endif %} class="w-4 h-4 accent-[#0060a9]">
+                        Enviar pedidos automáticamente como cotización (<code class="text-[11px]">/cotizaciones/cargar</code>) al finalizar compra
+                    </label>
+                    <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+                        <input type="checkbox" id="tvAutoSyncCustomers" {% if tvirtual_config.auto_sync_customers %}checked{% endif %} class="w-4 h-4 accent-[#0060a9]">
+                        Buscar/registrar cliente automáticamente por Cédula/RIF (<code class="text-[11px]">/prov-clientes/buscar</code> y <code class="text-[11px]">/cargar</code>)
+                    </label>
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+                            <input type="checkbox" id="tvAutoSyncInventory" {% if tvirtual_config.auto_sync_inventory %}checked{% endif %} class="w-4 h-4 accent-[#0060a9]">
+                            Sincronizar inventario y tasa automáticamente cada
+                        </label>
+                        <input type="number" min="0" max="1440" id="tvSyncInterval" value="{{ tvirtual_config.sync_interval_minutes|default:0 }}"
+                               class="w-16 px-2 py-1 text-xs border border-stone-300 rounded-lg text-center">
+                        <span class="text-xs text-stone-500">min (0 = en vivo en cada recarga)</span>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0060a9] hover:bg-[#004c87] text-white font-bold text-sm transition shadow-xs">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Configuración T-Virtual
+                    </button>
+                </div>
+            </form>
+
+            <div class="bg-white rounded-2xl border border-[#E5E0D8] p-6 space-y-4 h-fit">
+                <h3 class="text-base font-bold text-[#1E1B18] border-b border-stone-100 pb-2">Acciones y Sincronización</h3>
+                <p class="text-xs text-stone-500">Prueba la conexión, actualiza la tasa cambiaria oficial o importa categorías y productos desde T-Virtual.</p>
+
+                <div class="space-y-2.5">
+                    <button type="button" onclick="testTVirtualConnection()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wifi"></i> Probar Conexión
+                    </button>
+                    <button type="button" onclick="syncTVirtualRate()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-dollar-sign"></i> Sincronizar Tasa Cambiaria
+                    </button>
+                    <button type="button" onclick="syncTVirtualCatalog()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-[#8C4A32] hover:bg-[#a1563b] text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-boxes-stacked"></i> Importar Catálogo T-Virtual
+                    </button>
+                </div>
+
+                <div id="tvActionResult" class="hidden text-xs p-3 rounded-xl border"></div>
+
+                {% if tvirtual_config.last_sync_status %}
+                <div class="text-[11px] text-stone-600 bg-[#FAF7F4] p-3 rounded-xl border border-[#E5E0D8]">
+                    <p class="font-bold text-[#1E1B18]">Última sincronización:</p>
+                    <p class="mt-0.5">{{ tvirtual_config.last_sync_status }}</p>
+                    {% if tvirtual_config.last_sync_at %}
+                    <p class="text-stone-400 mt-0.5">{{ tvirtual_config.last_sync_at|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
     </section>
 
 </div>
@@ -1243,7 +1474,7 @@
     window.ADMIN_PRODUCTS = {{ products_admin_json|safe }};
 
     function switchAdminTab(tab) {
-        ['inventory', 'promobanner', 'categories', 'attributes', 'orders', 'settings'].forEach(t => {
+        ['inventory', 'promobanner', 'categories', 'attributes', 'orders', 'settings', 'tvirtual'].forEach(t => {
             const panel = document.getElementById('tabPanel-' + t);
             if (panel) panel.classList.toggle('hidden', t !== tab);
             const btn = document.getElementById('tabBtn-' + t);
@@ -1493,7 +1724,12 @@
             owner_name: document.getElementById('setOwnerName').value,
             owner_phone: document.getElementById('setOwnerPhone').value,
             bcv_rate: parseFloat(document.getElementById('setBcvRate').value),
+            eur_rate: parseFloat(document.getElementById('setEurRate').value || '0'),
+            use_custom_rate: document.getElementById('setUseCustomRate').checked,
             announcement: document.getElementById('setAnnouncement').value,
+            default_moneda: document.getElementById('setDefaultMoneda').value,
+            default_bank_account: document.getElementById('setBankAccount').value.trim(),
+            invoice_series: document.getElementById('setInvoiceSeries').value.trim(),
             combine_wholesale_enabled: document.getElementById('setCombineWholesale').checked,
             global_wholesale_min_units: parseInt(document.getElementById('setGlobalMinUnits').value)
         };
@@ -1504,6 +1740,37 @@
         });
         const data = await res.json();
         if (data.status === 'success') window.location.reload();
+    }
+
+    async function syncOfficialUsdEurRates(btn) {
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Consultando...';
+        }
+        try {
+            const res = await fetch('/api/rates/sync-official/', { method: 'POST' });
+            const data = await res.json();
+            if (data.status === 'success') {
+                const usdEl = document.getElementById('setBcvRate');
+                const eurEl = document.getElementById('setEurRate');
+                const customEl = document.getElementById('setUseCustomRate');
+                if (usdEl) usdEl.value = data.bcv_rate.toFixed(2);
+                if (eurEl) eurEl.value = data.eur_rate.toFixed(2);
+                if (customEl) customEl.checked = false;
+                alert(data.message);
+                window.location.reload();
+            } else {
+                alert(data.message || 'No se pudieron obtener las tasas.');
+            }
+        } catch (err) {
+            alert('Error de conexión al consultar las tasas.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
     }
 
     async function resetDemoCatalog() {
@@ -2023,7 +2290,7 @@
                 filledBox.classList.remove('flex');
             }
             if (thumb) thumb.src = '';
-            if (prevImg) prevImg.src = '/static/img/shibui_model_hero.png';
+            if (prevImg) prevImg.src = '';
         }
     }
 
@@ -2121,9 +2388,105 @@
         // Mantener pestaña activa tras recargar si viene en ?tab=...
         const params = new URLSearchParams(window.location.search);
         const tab = params.get('tab');
-        if (tab && ['inventory', 'promobanner', 'categories', 'attributes', 'orders', 'settings'].includes(tab)) {
+        if (tab && ['inventory', 'promobanner', 'categories', 'attributes', 'orders', 'settings', 'tvirtual'].includes(tab)) {
             switchAdminTab(tab);
         }
     });
+
+    function showTVirtualResult(ok, message) {
+        const box = document.getElementById('tvActionResult');
+        if (!box) return;
+        box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800');
+        if (ok) {
+            box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        } else {
+            box.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+        }
+        box.textContent = message;
+    }
+
+    async function saveTVirtualConfig(e) {
+        e.preventDefault();
+        const payload = {
+            is_enabled: document.getElementById('tvEnabled').checked,
+            base_url: document.getElementById('tvBaseUrl').value.trim(),
+            bearer_token: document.getElementById('tvBearerToken').value.trim(),
+            default_almacen: document.getElementById('tvAlmacen').value.trim(),
+            default_vendedor: document.getElementById('tvVendedor').value.trim(),
+            default_moneda: document.getElementById('tvMoneda').value,
+            default_tax_rate: document.getElementById('tvTaxRate').value || '0.00',
+            default_bank_account: document.getElementById('tvBankAccount').value.trim(),
+            invoice_series: document.getElementById('tvInvoiceSeries').value.trim(),
+            auto_sync_orders: document.getElementById('tvAutoSyncOrders').checked,
+            auto_sync_customers: document.getElementById('tvAutoSyncCustomers').checked,
+            auto_sync_inventory: document.getElementById('tvAutoSyncInventory').checked,
+            sync_interval_minutes: parseInt(document.getElementById('tvSyncInterval').value || '5', 10),
+        };
+        const res = await fetch('/api/tvirtual/config/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        showTVirtualResult(data.status === 'success', data.message);
+    }
+
+    async function testTVirtualConnection() {
+        showTVirtualResult(true, 'Probando conexión con T-Virtual...');
+        const res = await fetch('/api/tvirtual/test/', { method: 'POST' });
+        const data = await res.json();
+        showTVirtualResult(data.status === 'success', data.message);
+    }
+
+    async function syncTVirtualRate() {
+        showTVirtualResult(true, 'Consultando tasa cambiaria en T-Virtual...');
+        const res = await fetch('/api/tvirtual/sync-rate/', { method: 'POST' });
+        const data = await res.json();
+        showTVirtualResult(data.status === 'success', data.message);
+    }
+
+    async function syncTVirtualCatalog() {
+        showTVirtualResult(true, 'Importando categorías y productos desde T-Virtual...');
+        const res = await fetch('/api/tvirtual/sync-catalog/', { method: 'POST' });
+        const data = await res.json();
+        showTVirtualResult(data.status === 'success', data.message);
+        if (data.status === 'success') {
+            setTimeout(() => window.location.reload(), 1200);
+        }
+    }
+
+    async function syncOrderToTVirtual(orderId) {
+        const res = await fetch(`/api/tvirtual/orders/${orderId}/sync-quote/`, { method: 'POST' });
+        const data = await res.json();
+        alert(data.message);
+        if (data.status === 'success') {
+            window.location.href = '?tab=orders';
+        }
+    }
+
+    async function emitInvoiceInTVirtual(orderId) {
+        if (!confirm('¿Deseas emitir la factura digital de este pedido en T-Virtual?')) return;
+        const res = await fetch(`/api/tvirtual/orders/${orderId}/emit-invoice/`, { method: 'POST' });
+        const data = await res.json();
+        alert(data.message);
+        if (data.status === 'success') {
+            window.location.href = '?tab=orders';
+        }
+    }
+
+    async function registerPaymentInTVirtual(orderId) {
+        const ref = prompt('Ingresa el número de referencia del pago / cobro:');
+        if (ref === null) return;
+        const res = await fetch(`/api/tvirtual/orders/${orderId}/register-payment/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference: ref.trim() }),
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (data.status === 'success') {
+            window.location.href = '?tab=orders';
+        }
+    }
 </script>
 {% endblock %}
